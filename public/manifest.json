@@ -1,0 +1,23 @@
+{
+  "name": "Cifra no Bolso",
+  "short_name": "Cifra no Bolso",
+  "description": "App de cifras, repertórios, transposição de tom e modo palco para músicos.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#09050f",
+  "theme_color": "#9333ea",
+  "icons": [
+    {
+      "src": "/pwa-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
