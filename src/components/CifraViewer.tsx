@@ -191,7 +191,7 @@ export const CifraViewer: React.FC<CifraViewerProps> = ({
         <div className="flex items-center gap-2">
           <button
             onClick={onEdit}
-            title="Editar partitura / cifra"
+            title="Editar cifra"
             className={`inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border text-sm font-semibold transition cursor-pointer ${
               isDark
                 ? 'border-purple-500/30 bg-purple-500/15 text-purple-300 hover:bg-purple-500/25'
@@ -199,7 +199,7 @@ export const CifraViewer: React.FC<CifraViewerProps> = ({
             }`}
           >
             <Edit3 className="w-4.5 h-4.5" />
-            <span>Editar Partitura</span>
+            <span>Editar Cifra</span>
           </button>
 
           <button
