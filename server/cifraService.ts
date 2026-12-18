@@ -118,8 +118,64 @@ async function checkUrlAvailable(url: string): Promise<boolean> {
   }
 }
 
+async function searchCifraClubIndex(query: string): Promise<SearchCandidate[]> {
+  try {
+    const url = `https://solr.sscdn.co/cc/m2/?q=${encodeURIComponent(query)}`;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 5000);
+    const res = await fetch(url, {
+      signal: controller.signal,
+      headers: {
+        'User-Agent':
+          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+      },
+    });
+    clearTimeout(timer);
+    if (!res.ok) return [];
+    const raw = (await res.text()).trim();
+    const jsonText = raw.startsWith('(') && raw.endsWith(')') ? raw.slice(1, -1) : raw;
+    const parsed = JSON.parse(jsonText) as {
+      response?: {
+        docs?: Array<{
+          t?: string;
+          m?: string;
+          a?: string;
+          d?: string;
+          u?: string;
+          s?: number;
+          i?: string;
+        }>;
+      };
+    };
+
+    const docs = parsed.response?.docs ?? [];
+    const songs = docs.filter((doc) => doc.t === '2' && doc.m && doc.a && doc.d && doc.u);
+    if (songs.length === 0) return [];
+
+    const top = songs[0];
+    return [
+      {
+        title: top.m!,
+        artist: top.a!,
+        url: `https://www.cifraclub.com.br/${top.d}/${top.u}/`,
+        artwork: top.i ? `https://akamai.sscdn.co/letras/115x115/fotos/${top.i}` : undefined,
+        available: true,
+        isBest: true,
+        score: top.s ?? 100,
+      },
+    ];
+  } catch {
+    return [];
+  }
+}
+
 export async function handleSearch(query: string): Promise<SearchCandidate[]> {
   if (!query.trim()) return [];
+
+  const direct = await searchCifraClubIndex(query);
+  if (direct.length > 0) {
+    return direct;
+  }
 
   const itunesUrl = `https://itunes.apple.com/search?term=${encodeURIComponent(
     query
