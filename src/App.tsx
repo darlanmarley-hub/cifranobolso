@@ -34,22 +34,7 @@ const STORAGE_FOLDERS = 'cifra_no_bolso_folders_v1';
 const STORAGE_SETTINGS = 'cifra_no_bolso_settings_v2';
 const STORAGE_PROFILE = 'cifra_no_bolso_profile_v1';
 
-const DEFAULT_FOLDERS: Folder[] = [
-  {
-    id: 'folder-favorites',
-    name: 'Favoritos',
-    parentId: null,
-    isSystem: true,
-    createdAt: '2026-12-01T00:00:00Z',
-  },
-  {
-    id: 'folder-offline',
-    name: 'Offline',
-    parentId: null,
-    isSystem: true,
-    createdAt: '2026-12-01T00:00:00Z',
-  },
-];
+const DEFAULT_FOLDERS: Folder[] = [];
 
 const DEFAULT_PROFILE: UserProfile = {
   name: 'Músico',
@@ -91,10 +76,20 @@ export function App() {
     );
   });
   const [setlists, setSetlists] = useState<Setlist[]>(() =>
-    loadFromStorage(STORAGE_SETLISTS, SAMPLE_SETLISTS)
+    loadFromStorage(STORAGE_SETLISTS, SAMPLE_SETLISTS).map((sl) =>
+      sl.folderId === 'folder-favorites' || sl.folderId === 'folder-offline'
+        ? { ...sl, folderId: null }
+        : sl
+    )
   );
   const [folders, setFolders] = useState<Folder[]>(() =>
     loadFromStorage(STORAGE_FOLDERS, DEFAULT_FOLDERS)
+      .filter((f) => f.id !== 'folder-favorites' && f.id !== 'folder-offline')
+      .map((f) =>
+        f.parentId === 'folder-favorites' || f.parentId === 'folder-offline'
+          ? { ...f, parentId: null }
+          : f
+      )
   );
   const [settings, setSettings] = useState<AppSettings>(() =>
     loadFromStorage(STORAGE_SETTINGS, DEFAULT_SETTINGS)

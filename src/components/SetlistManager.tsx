@@ -185,7 +185,7 @@ export const SetlistManager: React.FC<SetlistManagerProps> = ({
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Repertórios & Pastas</h1>
           <p className={`text-sm mt-0.5 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-            Organize suas listas em pastas, subpastas, Favoritos e Offline
+            Organize suas cifras e repertórios em pastas e subpastas
           </p>
         </div>
 
