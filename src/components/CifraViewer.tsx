@@ -295,7 +295,7 @@ export const CifraViewer: React.FC<CifraViewerProps> = ({
           {/* Row 2: Auto-scroll + Display Toggles */}
           <div className="flex flex-wrap items-center justify-between gap-2.5 pt-2.5 border-t border-white/10">
             {/* Auto-scroll */}
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="order-2 sm:order-1 flex flex-wrap items-center gap-2">
               <button
                 onClick={() => setIsScrolling((s) => !s)}
                 className={`inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border text-sm font-bold transition cursor-pointer ${
@@ -370,7 +370,7 @@ export const CifraViewer: React.FC<CifraViewerProps> = ({
             </div>
 
             {/* Display Toggles */}
-            <div className="flex flex-wrap items-center gap-1.5">
+            <div className="order-1 sm:order-2 flex flex-wrap items-center gap-1.5">
               <button
                 onClick={() =>
                   onUpdateSettings({ fontSize: Math.max(12, settings.fontSize - 1) })
