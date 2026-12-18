@@ -65,6 +65,7 @@ export const SongList: React.FC<SongListProps> = ({
   const [selectedTag, setSelectedTag] = useState<string>('all');
   const [setlistMenuSongId, setSetlistMenuSongId] = useState<string | null>(null);
   const [showNewMenu, setShowNewMenu] = useState(false);
+  const [showFilterMenu, setShowFilterMenu] = useState(false);
   const [showAudioModal, setShowAudioModal] = useState(false);
   const [isDraggingAudio, setIsDraggingAudio] = useState(false);
   const [isAnalyzingAudio, setIsAnalyzingAudio] = useState(false);
@@ -72,17 +73,25 @@ export const SongList: React.FC<SongListProps> = ({
   const uploadInputRef = useRef<HTMLInputElement | null>(null);
   const audioInputRef = useRef<HTMLInputElement | null>(null);
   const newMenuRef = useRef<HTMLDivElement | null>(null);
+  const filterMenuRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    if (!showNewMenu) return;
+    if (!showNewMenu && !showFilterMenu) return;
     const handleClickOutside = (e: PointerEvent) => {
-      if (newMenuRef.current && !newMenuRef.current.contains(e.target as Node)) {
+      if (showNewMenu && newMenuRef.current && !newMenuRef.current.contains(e.target as Node)) {
         setShowNewMenu(false);
+      }
+      if (
+        showFilterMenu &&
+        filterMenuRef.current &&
+        !filterMenuRef.current.contains(e.target as Node)
+      ) {
+        setShowFilterMenu(false);
       }
     };
     document.addEventListener('pointerdown', handleClickOutside);
     return () => document.removeEventListener('pointerdown', handleClickOutside);
-  }, [showNewMenu]);
+  }, [showNewMenu, showFilterMenu]);
 
   const processAudioFile = async (file: File) => {
     setShowNewMenu(false);
