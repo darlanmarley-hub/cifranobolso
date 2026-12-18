@@ -75,17 +75,25 @@ export const SongList: React.FC<SongListProps> = ({
   const uploadInputRef = useRef<HTMLInputElement | null>(null);
   const audioInputRef = useRef<HTMLInputElement | null>(null);
   const newMenuRef = useRef<HTMLDivElement | null>(null);
+  const setlistMenuRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    if (!showNewMenu) return;
+    if (!showNewMenu && !setlistMenuSongId) return;
     const handleClickOutside = (e: PointerEvent) => {
-      if (newMenuRef.current && !newMenuRef.current.contains(e.target as Node)) {
+      if (showNewMenu && newMenuRef.current && !newMenuRef.current.contains(e.target as Node)) {
         setShowNewMenu(false);
+      }
+      if (
+        setlistMenuSongId &&
+        setlistMenuRef.current &&
+        !setlistMenuRef.current.contains(e.target as Node)
+      ) {
+        setSetlistMenuSongId(null);
       }
     };
     document.addEventListener('pointerdown', handleClickOutside);
     return () => document.removeEventListener('pointerdown', handleClickOutside);
-  }, [showNewMenu]);
+  }, [showNewMenu, setlistMenuSongId]);
 
   const processAudioFile = async (file: File) => {
     setShowNewMenu(false);
@@ -480,7 +488,7 @@ export const SongList: React.FC<SongListProps> = ({
                       <Heart className={`w-5 h-5 ${song.isFavorite ? 'fill-rose-500' : ''}`} />
                     </button>
 
-                    <div className="relative">
+                    <div ref={isMenuOpen ? setlistMenuRef : undefined} className="relative">
                       <button
                         onClick={() => setSetlistMenuSongId(isMenuOpen ? null : song.id)}
                         title="Colocar em pasta ou repertório"
