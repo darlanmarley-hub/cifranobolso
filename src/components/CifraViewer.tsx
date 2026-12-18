@@ -177,11 +177,11 @@ export const CifraViewer: React.FC<CifraViewerProps> = ({
       <div className="no-print flex items-center justify-between gap-2 flex-wrap">
         <button
           onClick={onBack}
-          className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium transition cursor-pointer ${
-            isDark ? 'hover:bg-slate-800 text-slate-300' : 'hover:bg-slate-100 text-slate-700'
+          className={`inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-sm sm:text-base font-semibold transition cursor-pointer ${
+            isDark ? 'hover:bg-slate-800 text-slate-200' : 'hover:bg-slate-100 text-slate-700'
           }`}
         >
-          <ArrowLeft className="w-4 h-4" />
+          <ArrowLeft className="w-5 h-5" />
           {activeSetlist ? activeSetlist.name : 'Voltar'}
         </button>
 
@@ -189,27 +189,27 @@ export const CifraViewer: React.FC<CifraViewerProps> = ({
           <button
             onClick={toggleFullscreen}
             title="Tela cheia"
-            className={`hidden sm:inline-flex p-2 rounded-xl transition cursor-pointer ${
-              isDark ? 'text-slate-400 hover:bg-slate-800' : 'text-slate-500 hover:bg-slate-100'
+            className={`hidden sm:inline-flex p-2.5 rounded-xl transition cursor-pointer ${
+              isDark ? 'text-slate-300 hover:bg-slate-800' : 'text-slate-600 hover:bg-slate-100'
             }`}
           >
-            {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+            {isFullscreen ? <Minimize2 className="w-5 h-5" /> : <Maximize2 className="w-5 h-5" />}
           </button>
         </div>
       </div>
 
       {/* Sticky Stage Toolbar */}
       <div
-        className={`no-print sticky top-2 z-20 rounded-2xl border p-3 backdrop-blur-xl shadow-md ${
+        className={`no-print sticky top-2 z-20 rounded-2xl border p-3.5 sm:p-4 backdrop-blur-xl shadow-md ${
           isDark
-            ? 'bg-zinc-950/85 border-purple-500/20'
-            : 'bg-white/90 border-slate-200/90'
+            ? 'bg-zinc-950/90 border-purple-500/25'
+            : 'bg-white/95 border-slate-200/90'
         }`}
       >
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
+        <div className="flex flex-col gap-3">
           {/* Row 1: Transpose + #/b + Capo */}
-          <div className="flex items-center justify-between sm:justify-start gap-2">
-            <div className="flex items-center gap-1.5">
+          <div className="flex flex-wrap items-center justify-between sm:justify-start gap-2.5">
+            <div className="flex items-center gap-2">
               <div
                 className={`inline-flex items-center rounded-xl border p-0.5 ${
                   isDark ? 'bg-zinc-900 border-white/10' : 'bg-slate-50 border-slate-200'
@@ -218,23 +218,23 @@ export const CifraViewer: React.FC<CifraViewerProps> = ({
                 <button
                   onClick={() => handleTranspose(-1)}
                   title="Descer 1 semitom"
-                  className="p-2 rounded-lg hover:bg-purple-500/20 hover:text-purple-400 transition cursor-pointer"
+                  className="p-2.5 rounded-lg hover:bg-purple-500/20 hover:text-purple-400 transition cursor-pointer"
                 >
-                  <Minus className="w-3.5 h-3.5" />
+                  <Minus className="w-4.5 h-4.5" />
                 </button>
                 <button
                   onClick={() => onUpdateSong({ transposeSteps: 0 })}
                   title="Clique para voltar ao tom original"
-                  className="px-2.5 py-1 text-xs font-bold font-mono-cifra text-purple-400 cursor-pointer"
+                  className="px-3 py-1.5 text-sm font-bold font-mono-cifra text-purple-400 cursor-pointer"
                 >
                   Tom: {currentKey}
                 </button>
                 <button
                   onClick={() => handleTranspose(1)}
                   title="Subir 1 semitom"
-                  className="p-2 rounded-lg hover:bg-purple-500/20 hover:text-purple-400 transition cursor-pointer"
+                  className="p-2.5 rounded-lg hover:bg-purple-500/20 hover:text-purple-400 transition cursor-pointer"
                 >
-                  <Plus className="w-3.5 h-3.5" />
+                  <Plus className="w-4.5 h-4.5" />
                 </button>
               </div>
 
@@ -242,7 +242,7 @@ export const CifraViewer: React.FC<CifraViewerProps> = ({
               <button
                 onClick={() => onUpdateSong({ preferFlats: !preferFlats })}
                 title="Alternar sustenido (#) ou bemol (b)"
-                className={`px-2.5 py-2 rounded-xl border text-xs font-bold font-mono-cifra transition cursor-pointer ${
+                className={`px-3.5 py-2.5 rounded-xl border text-sm font-bold font-mono-cifra transition cursor-pointer ${
                   isDark
                     ? 'border-white/10 bg-zinc-900 text-zinc-200 hover:border-purple-500'
                     : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-purple-500'
@@ -254,12 +254,12 @@ export const CifraViewer: React.FC<CifraViewerProps> = ({
 
             {/* Capo selector (guitar only) */}
             {!isKeyboard && (
-              <div className="flex items-center gap-1.5">
-                <span className="text-[11px] font-semibold text-zinc-400">Capo:</span>
+              <div className="flex items-center gap-2">
+                <span className="text-xs sm:text-sm font-semibold text-zinc-400">Capo:</span>
                 <select
                   value={song.capo}
                   onChange={(e) => onUpdateSong({ capo: Number(e.target.value) })}
-                  className={`px-2.5 py-2 rounded-xl border text-xs font-semibold outline-none cursor-pointer ${
+                  className={`px-3 py-2.5 rounded-xl border text-sm font-semibold outline-none cursor-pointer ${
                     isDark
                       ? 'bg-zinc-900 border-white/10 text-zinc-200'
                       : 'bg-slate-50 border-slate-200 text-slate-700'
@@ -277,10 +277,10 @@ export const CifraViewer: React.FC<CifraViewerProps> = ({
           </div>
 
           {/* Row 2: Auto-scroll + Display Toggles */}
-          <div className="flex items-center justify-between gap-2 pt-2 border-t border-white/10 lg:pt-0 lg:border-t-0">
+          <div className="flex flex-wrap items-center justify-between gap-2.5 pt-2.5 border-t border-white/10">
             {/* Auto-scroll */}
             <div
-              className={`inline-flex items-center gap-2 rounded-xl border px-2.5 py-1.5 ${
+              className={`inline-flex items-center gap-2.5 rounded-xl border px-3 py-2 ${
                 isScrolling
                   ? 'border-purple-500 bg-purple-500/15'
                   : isDark
@@ -290,10 +290,10 @@ export const CifraViewer: React.FC<CifraViewerProps> = ({
             >
               <button
                 onClick={() => setIsScrolling((s) => !s)}
-                className="inline-flex items-center gap-1 text-xs font-bold text-purple-400 cursor-pointer"
+                className="inline-flex items-center gap-1.5 text-sm font-bold text-purple-400 cursor-pointer"
                 title="Rolagem automática (Espaço)"
               >
-                {isScrolling ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+                {isScrolling ? <Pause className="w-4.5 h-4.5" /> : <Play className="w-4.5 h-4.5" />}
                 <span>{isScrolling ? 'Parar' : 'Rolar'}</span>
               </button>
               <input
@@ -302,23 +302,25 @@ export const CifraViewer: React.FC<CifraViewerProps> = ({
                 max={10}
                 value={settings.scrollSpeed}
                 onChange={(e) => onUpdateSettings({ scrollSpeed: Number(e.target.value) })}
-                className="w-16 sm:w-20 accent-purple-500 cursor-pointer"
+                className="w-20 sm:w-28 accent-purple-500 cursor-pointer"
                 title={`Velocidade: ${settings.scrollSpeed}x`}
               />
-              <span className="text-[11px] font-mono-cifra w-5 text-center text-zinc-300">
+              <span className="text-xs sm:text-sm font-mono-cifra w-6 text-center text-zinc-300 font-semibold">
                 {settings.scrollSpeed}x
               </span>
             </div>
 
             {/* Display Toggles */}
-            <div className="flex items-center gap-1">
+            <div className="flex flex-wrap items-center gap-1.5">
               <button
                 onClick={() =>
                   onUpdateSettings({ fontSize: Math.max(12, settings.fontSize - 1) })
                 }
                 title="Diminuir fonte"
-                className={`px-2 py-1.5 rounded-xl text-xs font-bold cursor-pointer ${
-                  isDark ? 'hover:bg-zinc-800' : 'hover:bg-slate-100'
+                className={`px-3 py-2.5 rounded-xl border text-sm font-bold cursor-pointer transition ${
+                  isDark
+                    ? 'border-white/10 bg-zinc-900 hover:bg-zinc-800 text-zinc-200'
+                    : 'border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700'
                 }`}
               >
                 A-
@@ -328,8 +330,10 @@ export const CifraViewer: React.FC<CifraViewerProps> = ({
                   onUpdateSettings({ fontSize: Math.min(24, settings.fontSize + 1) })
                 }
                 title="Aumentar fonte"
-                className={`px-2 py-1.5 rounded-xl text-xs font-bold cursor-pointer ${
-                  isDark ? 'hover:bg-zinc-800' : 'hover:bg-slate-100'
+                className={`px-3 py-2.5 rounded-xl border text-sm font-bold cursor-pointer transition ${
+                  isDark
+                    ? 'border-white/10 bg-zinc-900 hover:bg-zinc-800 text-zinc-200'
+                    : 'border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700'
                 }`}
               >
                 A+
@@ -340,29 +344,29 @@ export const CifraViewer: React.FC<CifraViewerProps> = ({
                   onUpdateSettings({ columns: settings.columns === 1 ? 2 : 1 })
                 }
                 title="Alternar 1 ou 2 colunas"
-                className={`hidden md:inline-flex p-2 rounded-xl cursor-pointer transition ${
+                className={`hidden md:inline-flex p-2.5 rounded-xl border cursor-pointer transition ${
                   settings.columns === 2
-                    ? 'bg-purple-500/20 text-purple-400'
+                    ? 'border-purple-500/40 bg-purple-500/20 text-purple-400'
                     : isDark
-                    ? 'hover:bg-zinc-800 text-zinc-400'
-                    : 'hover:bg-slate-100 text-slate-500'
+                    ? 'border-white/10 bg-zinc-900 hover:bg-zinc-800 text-zinc-300'
+                    : 'border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600'
                 }`}
               >
-                <Columns2 className="w-4 h-4" />
+                <Columns2 className="w-5 h-5" />
               </button>
 
               <button
                 onClick={() => onUpdateSettings({ showChords: !settings.showChords })}
                 title={settings.showChords ? 'Ocultar acordes (só letra)' : 'Mostrar acordes'}
-                className={`p-2 rounded-xl cursor-pointer transition ${
+                className={`p-2.5 rounded-xl border cursor-pointer transition ${
                   !settings.showChords
-                    ? 'bg-amber-500/15 text-amber-400'
+                    ? 'border-amber-500/40 bg-amber-500/15 text-amber-400'
                     : isDark
-                    ? 'hover:bg-zinc-800 text-zinc-400'
-                    : 'hover:bg-slate-100 text-slate-500'
+                    ? 'border-white/10 bg-zinc-900 hover:bg-zinc-800 text-zinc-300'
+                    : 'border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600'
                 }`}
               >
-                {settings.showChords ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
+                {settings.showChords ? <Eye className="w-5 h-5" /> : <EyeOff className="w-5 h-5" />}
               </button>
 
               <button
@@ -370,15 +374,15 @@ export const CifraViewer: React.FC<CifraViewerProps> = ({
                   onUpdateSettings({ showChordDiagramsBar: !settings.showChordDiagramsBar })
                 }
                 title="Mostrar/ocultar barra de acordes"
-                className={`p-2 rounded-xl cursor-pointer transition ${
+                className={`p-2.5 rounded-xl border cursor-pointer transition ${
                   settings.showChordDiagramsBar
-                    ? 'bg-purple-500/20 text-purple-400'
+                    ? 'border-purple-500/40 bg-purple-500/20 text-purple-400'
                     : isDark
-                    ? 'hover:bg-zinc-800 text-zinc-400'
-                    : 'hover:bg-slate-100 text-slate-500'
+                    ? 'border-white/10 bg-zinc-900 hover:bg-zinc-800 text-zinc-300'
+                    : 'border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600'
                 }`}
               >
-                <Guitar className="w-4 h-4" />
+                <Guitar className="w-5 h-5" />
               </button>
 
               <button
@@ -386,11 +390,13 @@ export const CifraViewer: React.FC<CifraViewerProps> = ({
                   onUpdateSettings({ theme: isDark ? 'light' : 'dark' })
                 }
                 title={isDark ? 'Modo Claro' : 'Modo Palco (Escuro)'}
-                className={`p-2 rounded-xl cursor-pointer transition ${
-                  isDark ? 'hover:bg-zinc-800 text-amber-400' : 'hover:bg-slate-100 text-slate-600'
+                className={`p-2.5 rounded-xl border cursor-pointer transition ${
+                  isDark
+                    ? 'border-white/10 bg-zinc-900 hover:bg-zinc-800 text-amber-400'
+                    : 'border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700'
                 }`}
               >
-                {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+                {isDark ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
               </button>
             </div>
           </div>
