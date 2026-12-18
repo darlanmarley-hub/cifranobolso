@@ -324,6 +324,22 @@ export const CifraViewer: React.FC<CifraViewerProps> = ({
               <span className="text-xs sm:text-sm font-mono-cifra w-6 text-center text-zinc-300 font-semibold">
                 {settings.scrollSpeed}x
               </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsScrolling(false);
+                  onUpdateSettings({ scrollSpeed: 3 });
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                title="Resetar rolagem (parar, voltar ao topo e velocidade 3x)"
+                className={`p-1.5 rounded-lg transition cursor-pointer ${
+                  isDark
+                    ? 'text-zinc-400 hover:text-purple-300 hover:bg-zinc-800'
+                    : 'text-slate-500 hover:text-purple-600 hover:bg-slate-200/70'
+                }`}
+              >
+                <RotateCcw className="w-4 h-4" />
+              </button>
             </div>
 
             {/* Display Toggles */}
