@@ -732,6 +732,7 @@ export function App() {
             onUpdateSong={(updated) => handleUpdateSong(selectedSong.id, updated)}
             onUpdateSettings={handleUpdateSettings}
             onEdit={() => {
+              setPrefilledEditorData(null);
               setEditingSongId(selectedSong.id);
               setActiveView('editor');
             }}
@@ -741,6 +742,7 @@ export function App() {
 
         {activeView === 'editor' && (
           <CifraEditor
+            key={editingSong?.id ?? (prefilledEditorData ? 'prefilled' : 'new')}
             initialSong={editingSong}
             prefilledData={prefilledEditorData}
             isDark={isDark}
