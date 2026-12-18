@@ -273,19 +273,41 @@ export async function handleImport(targetUrl: string) {
     throw new Error('Protocolo não suportado.');
   }
 
-  const res = await fetch(parsedUrl.toString(), {
-    headers: {
-      'User-Agent':
-        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-      Accept: 'text/html,application/xhtml+xml',
-    },
-  });
+  let html = '';
+  let lastStatus = 0;
 
-  if (!res.ok) {
-    throw new Error(`Não foi possível acessar a página (status ${res.status}).`);
+  try {
+    const res = await fetch(parsedUrl.toString(), {
+      headers: {
+        'User-Agent':
+          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+        Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+        'Accept-Language': 'pt-BR,pt;q=0.9,en-US;q=0.8,en;q=0.7',
+        Referer: 'https://www.cifraclub.com.br/',
+      },
+    });
+    lastStatus = res.status;
+    if (res.ok) {
+      html = await res.text();
+    }
+  } catch {
+    // Will try fallback below
   }
 
-  const html = await res.text();
+  if (!html) {
+    const fallbackRes = await fetch(`https://r.jina.ai/${parsedUrl.toString()}`, {
+      headers: {
+        'X-Return-Format': 'html',
+        Accept: 'text/html,application/xhtml+xml',
+      },
+    });
+    if (!fallbackRes.ok) {
+      throw new Error(
+        `Não foi possível acessar a página (status ${lastStatus || fallbackRes.status}).`
+      );
+    }
+    html = await fallbackRes.text();
+  }
 
   const preMatch = html.match(/<pre[^>]*>([\s\S]*?)<\/pre>/i);
   if (!preMatch) {
@@ -294,6 +316,7 @@ export async function handleImport(targetUrl: string) {
 
   const rawPre = preMatch[1]
     .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<\/(?:div|p)>/gi, '\n')
     .replace(/<[^>]+>/g, '')
     .replace(/\u200B/g, '');
 
