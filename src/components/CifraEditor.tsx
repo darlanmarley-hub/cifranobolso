@@ -6,6 +6,7 @@ import {
   detectKeyFromContent,
   parseCifraContent,
   parseUploadedCifraFile,
+  splitCifraAndTabs,
 } from '../utils/chords';
 
 interface CifraEditorProps {
@@ -42,6 +43,14 @@ export const CifraEditor: React.FC<CifraEditorProps> = ({
   onUploadAudioFile,
   onCancel,
 }) => {
+  const initialSplit = useMemo(() => {
+    const split = splitCifraAndTabs(initialSong?.content ?? prefilledData?.content ?? '');
+    const tabsText = split.tabBlocks
+      .map((b) => (b.title ? `${b.title}\n${b.lines.join('\n')}` : b.lines.join('\n')))
+      .join('\n\n');
+    return { mainContent: split.mainContent, tabsText };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [title, setTitle] = useState(initialSong?.title ?? prefilledData?.title ?? '');
   const [artist, setArtist] = useState(initialSong?.artist ?? prefilledData?.artist ?? '');
   const [originalKey, setOriginalKey] = useState(
@@ -51,7 +60,8 @@ export const CifraEditor: React.FC<CifraEditorProps> = ({
   const [bpm, setBpm] = useState(initialSong?.bpm ?? 90);
   const [tagsText, setTagsText] = useState(initialSong?.tags.join(', ') ?? '');
   const [notes, setNotes] = useState(initialSong?.notes ?? '');
-  const [content, setContent] = useState(initialSong?.content ?? prefilledData?.content ?? '');
+  const [content, setContent] = useState(initialSplit.mainContent);
+  const preservedTabsRef = useRef(initialSplit.tabsText);
   const [showPreviewMobile, setShowPreviewMobile] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -103,6 +113,10 @@ export const CifraEditor: React.FC<CifraEditorProps> = ({
       .map((t) => t.trim())
       .filter(Boolean);
 
+    const finalContent = preservedTabsRef.current.trim()
+      ? `${content.trimEnd()}\n\n${preservedTabsRef.current}`
+      : content;
+
     onSave({
       title: title.trim(),
       artist: artist.trim() || 'Desconhecido',
@@ -111,7 +125,7 @@ export const CifraEditor: React.FC<CifraEditorProps> = ({
       bpm: Number(bpm) || 90,
       tags,
       notes: notes.trim(),
-      content,
+      content: finalContent,
       melody: initialSong?.melody,
     });
   };
