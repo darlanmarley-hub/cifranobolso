@@ -296,7 +296,7 @@ export const CifraViewer: React.FC<CifraViewerProps> = ({
           <div className="flex flex-wrap items-center justify-between gap-2.5 pt-2.5 border-t border-white/10">
             {/* Auto-scroll */}
             <div
-              className={`inline-flex items-center gap-2.5 rounded-xl border px-3 py-2 ${
+              className={`inline-flex items-center gap-2 rounded-xl border px-3 py-1.5 ${
                 isScrolling
                   ? 'border-purple-500 bg-purple-500/15'
                   : isDark
@@ -306,24 +306,55 @@ export const CifraViewer: React.FC<CifraViewerProps> = ({
             >
               <button
                 onClick={() => setIsScrolling((s) => !s)}
-                className="inline-flex items-center gap-1.5 text-sm font-bold text-purple-400 cursor-pointer"
+                className="inline-flex items-center gap-1.5 py-1 text-sm font-bold text-purple-400 cursor-pointer"
                 title="Rolagem automática (Espaço)"
               >
                 {isScrolling ? <Pause className="w-4.5 h-4.5" /> : <Play className="w-4.5 h-4.5" />}
                 <span>{isScrolling ? 'Parar' : 'Rolar'}</span>
               </button>
-              <input
-                type="range"
-                min={1}
-                max={10}
-                value={settings.scrollSpeed}
-                onChange={(e) => onUpdateSettings({ scrollSpeed: Number(e.target.value) })}
-                className="w-20 sm:w-28 accent-purple-500 cursor-pointer"
-                title={`Velocidade: ${settings.scrollSpeed}x`}
-              />
-              <span className="text-xs sm:text-sm font-mono-cifra w-6 text-center text-zinc-300 font-semibold">
-                {settings.scrollSpeed}x
-              </span>
+
+              <div className="inline-flex items-center gap-1 pl-1.5 border-l border-white/10">
+                <button
+                  type="button"
+                  onClick={() =>
+                    onUpdateSettings({ scrollSpeed: Math.max(1, settings.scrollSpeed - 1) })
+                  }
+                  disabled={settings.scrollSpeed <= 1}
+                  title="Diminuir velocidade da rolagem"
+                  className={`p-1.5 rounded-lg transition cursor-pointer disabled:opacity-40 disabled:cursor-default ${
+                    isDark
+                      ? 'text-zinc-200 hover:bg-purple-500/20 hover:text-purple-300'
+                      : 'text-slate-700 hover:bg-purple-100 hover:text-purple-700'
+                  }`}
+                >
+                  <Minus className="w-4 h-4" />
+                </button>
+
+                <span
+                  className={`text-xs sm:text-sm font-mono-cifra w-7 text-center font-bold ${
+                    isDark ? 'text-zinc-200' : 'text-slate-700'
+                  }`}
+                >
+                  {settings.scrollSpeed}x
+                </span>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    onUpdateSettings({ scrollSpeed: Math.min(10, settings.scrollSpeed + 1) })
+                  }
+                  disabled={settings.scrollSpeed >= 10}
+                  title="Aumentar velocidade da rolagem"
+                  className={`p-1.5 rounded-lg transition cursor-pointer disabled:opacity-40 disabled:cursor-default ${
+                    isDark
+                      ? 'text-zinc-200 hover:bg-purple-500/20 hover:text-purple-300'
+                      : 'text-slate-700 hover:bg-purple-100 hover:text-purple-700'
+                  }`}
+                >
+                  <Plus className="w-4 h-4" />
+                </button>
+              </div>
+
               <button
                 type="button"
                 onClick={() => {
