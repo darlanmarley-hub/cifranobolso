@@ -289,8 +289,8 @@ export const SongList: React.FC<SongListProps> = ({
           />
         </div>
 
-        {/* Mobile Dropdown Filter Menu */}
-        <div ref={filterMenuRef} className="relative sm:hidden">
+        {/* Dropdown Filter Menu (Mobile & PC) */}
+        <div ref={filterMenuRef} className="relative w-full sm:w-80">
           <button
             type="button"
             onClick={() => setShowFilterMenu((v) => !v)}
@@ -413,77 +413,7 @@ export const SongList: React.FC<SongListProps> = ({
           )}
         </div>
 
-        {/* Desktop Quick Filters Grid */}
-        <div className="hidden sm:grid sm:grid-cols-4 gap-2">
-          <button
-            onClick={() => {
-              setOnlyFavorites(false);
-              setOnlyOffline(false);
-              setSelectedTag('all');
-            }}
-            className={`px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer ${
-              !onlyFavorites && !onlyOffline && selectedTag === 'all'
-                ? 'bg-gradient-to-r from-purple-600 to-violet-600 text-white shadow-xs'
-                : isDark
-                ? 'bg-zinc-900 border border-white/10 text-zinc-300 hover:bg-zinc-800'
-                : 'bg-white border border-zinc-200 text-zinc-600 hover:bg-zinc-100'
-            }`}
-          >
-            Todas ({songs.length})
-          </button>
-
-          <button
-            onClick={() => setOnlyFavorites((v) => !v)}
-            className={`px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer ${
-              onlyFavorites
-                ? 'bg-rose-600 text-white shadow-xs'
-                : isDark
-                ? 'bg-zinc-900 border border-white/10 text-zinc-300 hover:bg-zinc-800'
-                : 'bg-white border border-zinc-200 text-zinc-600 hover:bg-zinc-100'
-            }`}
-          >
-            <Heart className={`w-3.5 h-3.5 ${onlyFavorites ? 'fill-white' : ''}`} />
-            Favoritas ({songs.filter((s) => s.isFavorite).length})
-          </button>
-
-          <button
-            onClick={() => setOnlyOffline((v) => !v)}
-            className={`px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer ${
-              onlyOffline
-                ? 'bg-emerald-600 text-white shadow-xs'
-                : isDark
-                ? 'bg-zinc-900 border border-white/10 text-zinc-300 hover:bg-zinc-800'
-                : 'bg-white border border-zinc-200 text-zinc-600 hover:bg-zinc-100'
-            }`}
-          >
-            <CheckCircle2 className="w-3.5 h-3.5" />
-            Offline ({songs.filter((s) => s.isOffline).length})
-          </button>
-
-          {songs.length > 0 && (
-            <button
-              type="button"
-              onClick={onMakeAllOffline}
-              disabled={songs.every((s) => s.isOffline)}
-              className={`px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition ${
-                songs.every((s) => s.isOffline)
-                  ? isDark
-                    ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 cursor-default'
-                    : 'bg-emerald-50 text-emerald-700 border border-emerald-200 cursor-default'
-                  : isDark
-                  ? 'bg-purple-500/15 text-purple-300 border border-purple-500/30 hover:bg-purple-500/25 cursor-pointer'
-                  : 'bg-purple-50 text-purple-700 border border-purple-200 hover:bg-purple-100 cursor-pointer'
-              }`}
-            >
-              <CloudDownload className="w-3.5 h-3.5 shrink-0" />
-              <span className="truncate">
-                {songs.every((s) => s.isOffline) ? 'Tudo Offline ✓' : 'Tudo Offline'}
-              </span>
-            </button>
-          )}
-        </div>
-
-        {/* Clean Category Select (replaces horizontal tag scroll) */}
+        {/* Clean Category Select */}
         {allTags.length > 0 && (
           <div className="flex items-center gap-2">
             <span className="text-xs font-semibold text-zinc-400 shrink-0">Categoria:</span>
