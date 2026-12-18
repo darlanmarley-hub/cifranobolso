@@ -214,9 +214,9 @@ export const SetlistManager: React.FC<SetlistManagerProps> = ({
         </div>
       </div>
 
-      {/* Breadcrumbs */}
-      <div className="flex items-center gap-1.5 flex-wrap text-xs font-semibold">
-        {currentFolderId && (
+      {/* Breadcrumbs (only when inside a folder) */}
+      {currentFolderId && (
+        <div className="flex items-center gap-1.5 flex-wrap text-xs font-semibold">
           <button
             type="button"
             onClick={() => {
@@ -232,45 +232,39 @@ export const SetlistManager: React.FC<SetlistManagerProps> = ({
             <ArrowLeft className="w-3.5 h-3.5" />
             Voltar
           </button>
-        )}
 
-        <button
-          type="button"
-          onClick={() => setCurrentFolderId(null)}
-          className={`px-3 py-1 rounded-lg transition cursor-pointer font-semibold ${
-            currentFolderId === null
-              ? isDark
-                ? 'bg-purple-600/30 text-purple-200 border border-purple-400/30'
-                : 'bg-purple-600 text-white shadow-xs'
-              : isDark
-              ? 'text-zinc-400 hover:text-zinc-100'
-              : 'text-zinc-600 hover:text-zinc-900'
-          }`}
-        >
-          Pastas
-        </button>
+          <button
+            type="button"
+            onClick={() => setCurrentFolderId(null)}
+            className={`px-2.5 py-1 rounded-lg transition cursor-pointer font-semibold ${
+              isDark ? 'text-zinc-400 hover:text-zinc-100' : 'text-zinc-600 hover:text-zinc-900'
+            }`}
+          >
+            Início
+          </button>
 
-        {breadcrumbs.map((crumb, idx) => (
-          <React.Fragment key={crumb.id}>
-            <ChevronRight className="w-3.5 h-3.5 text-zinc-500" />
-            <button
-              type="button"
-              onClick={() => setCurrentFolderId(crumb.id)}
-              className={`px-3 py-1 rounded-lg transition cursor-pointer font-semibold ${
-                idx === breadcrumbs.length - 1
-                  ? isDark
-                    ? 'bg-purple-600/30 text-purple-200 border border-purple-400/30'
-                    : 'bg-purple-600 text-white shadow-xs'
-                  : isDark
-                  ? 'text-zinc-400 hover:text-zinc-100'
-                  : 'text-zinc-600 hover:text-zinc-900'
-              }`}
-            >
-              {crumb.name}
-            </button>
-          </React.Fragment>
-        ))}
-      </div>
+          {breadcrumbs.map((crumb, idx) => (
+            <React.Fragment key={crumb.id}>
+              <ChevronRight className="w-3.5 h-3.5 text-zinc-500" />
+              <button
+                type="button"
+                onClick={() => setCurrentFolderId(crumb.id)}
+                className={`px-3 py-1 rounded-lg transition cursor-pointer font-semibold ${
+                  idx === breadcrumbs.length - 1
+                    ? isDark
+                      ? 'bg-purple-600/30 text-purple-200 border border-purple-400/30'
+                      : 'bg-purple-600 text-white shadow-xs'
+                    : isDark
+                    ? 'text-zinc-400 hover:text-zinc-100'
+                    : 'text-zinc-600 hover:text-zinc-900'
+                }`}
+              >
+                {crumb.name}
+              </button>
+            </React.Fragment>
+          ))}
+        </div>
+      )}
 
       {/* Create Folder / Subfolder Form */}
       {showCreateFolderForm && (
@@ -483,9 +477,11 @@ export const SetlistManager: React.FC<SetlistManagerProps> = ({
       {/* Folders & Subfolders Grid */}
       {childFolders.length > 0 && (
         <div className="space-y-2.5">
-          <p className="text-xs font-bold uppercase tracking-wider text-zinc-400">
-            {currentFolderId ? 'Subpastas' : 'Pastas'}
-          </p>
+          {currentFolderId && (
+            <p className="text-xs font-bold uppercase tracking-wider text-zinc-400">
+              Subpastas
+            </p>
+          )}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {childFolders.map((folder) => {
               const isFav = folder.id === 'folder-favorites';
