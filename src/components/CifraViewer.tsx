@@ -295,7 +295,7 @@ export const CifraViewer: React.FC<CifraViewerProps> = ({
           {/* Row 2: Auto-scroll + Display Toggles */}
           <div className="flex flex-wrap items-center justify-between gap-2.5 pt-2.5 border-t border-white/10">
             {/* Auto-scroll */}
-            <div className="order-2 sm:order-1 flex flex-wrap items-center gap-2">
+            <div className="order-2 sm:order-1 inline-flex flex-wrap items-center gap-2 pb-1.5 border-b-2 border-purple-500/70">
               <button
                 onClick={() => setIsScrolling((s) => !s)}
                 className={`inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border text-sm font-bold transition cursor-pointer ${
@@ -308,9 +308,7 @@ export const CifraViewer: React.FC<CifraViewerProps> = ({
                 title="Rolagem automática (Espaço)"
               >
                 {isScrolling ? <Pause className="w-4.5 h-4.5" /> : <Play className="w-4.5 h-4.5" />}
-                <span className="underline decoration-purple-400 decoration-2 underline-offset-4">
-                  {isScrolling ? 'Parar' : 'Rolar'}
-                </span>
+                <span>{isScrolling ? 'Parar' : 'Rolar'}</span>
               </button>
 
               <button
