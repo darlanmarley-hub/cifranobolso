@@ -237,10 +237,14 @@ export const SetlistManager: React.FC<SetlistManagerProps> = ({
         <button
           type="button"
           onClick={() => setCurrentFolderId(null)}
-          className={`px-2.5 py-1 rounded-lg transition cursor-pointer ${
+          className={`px-3 py-1 rounded-lg transition cursor-pointer font-semibold ${
             currentFolderId === null
-              ? 'bg-purple-500/20 text-purple-300'
-              : 'text-zinc-400 hover:text-zinc-200'
+              ? isDark
+                ? 'bg-purple-600/30 text-purple-200 border border-purple-400/30'
+                : 'bg-purple-600 text-white shadow-xs'
+              : isDark
+              ? 'text-zinc-400 hover:text-zinc-100'
+              : 'text-zinc-600 hover:text-zinc-900'
           }`}
         >
           Pastas
@@ -252,10 +256,14 @@ export const SetlistManager: React.FC<SetlistManagerProps> = ({
             <button
               type="button"
               onClick={() => setCurrentFolderId(crumb.id)}
-              className={`px-2.5 py-1 rounded-lg transition cursor-pointer ${
+              className={`px-3 py-1 rounded-lg transition cursor-pointer font-semibold ${
                 idx === breadcrumbs.length - 1
-                  ? 'bg-purple-500/20 text-purple-300'
-                  : 'text-zinc-400 hover:text-zinc-200'
+                  ? isDark
+                    ? 'bg-purple-600/30 text-purple-200 border border-purple-400/30'
+                    : 'bg-purple-600 text-white shadow-xs'
+                  : isDark
+                  ? 'text-zinc-400 hover:text-zinc-100'
+                  : 'text-zinc-600 hover:text-zinc-900'
               }`}
             >
               {crumb.name}
