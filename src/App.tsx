@@ -356,6 +356,13 @@ export function App() {
     setSetlists((prev) =>
       prev.map((sl) => (sl.folderId === folderId ? { ...sl, folderId: target.parentId } : sl))
     );
+    setSongs((prev) =>
+      prev.map((s) =>
+        s.folderIds?.includes(folderId)
+          ? { ...s, folderIds: s.folderIds.filter((id) => id !== folderId) }
+          : s
+      )
+    );
   };
 
   const handleMoveSetlistToFolder = (setlistId: string, folderId: string | null) => {
@@ -392,6 +399,33 @@ export function App() {
           ? { ...sl, songIds: [...sl.songIds, songId], updatedAt: new Date().toISOString() }
           : sl
       )
+    );
+  };
+
+  const handleToggleSongFolder = (songId: string, folderId: string) => {
+    if (folderId === 'folder-favorites') {
+      handleToggleFavorite(songId);
+      return;
+    }
+    if (folderId === 'folder-offline') {
+      handleToggleOffline(songId);
+      return;
+    }
+    setSongs((prev) =>
+      prev.map((s) => {
+        if (s.id !== songId) return s;
+        const current = s.folderIds ?? [];
+        const exists = current.includes(folderId);
+        const updatedSong: Song = {
+          ...s,
+          folderIds: exists ? current.filter((id) => id !== folderId) : [...current, folderId],
+          updatedAt: new Date().toISOString(),
+        };
+        if (updatedSong.isOffline) {
+          void saveOfflineSong(updatedSong);
+        }
+        return updatedSong;
+      })
     );
   };
 
@@ -666,6 +700,8 @@ export function App() {
             onToggleFavorite={handleToggleFavorite}
             onToggleOffline={handleToggleOffline}
             onAddToSetlist={handleAddToSetlist}
+            folders={folders}
+            onToggleSongFolder={handleToggleSongFolder}
           />
         )}
 
@@ -681,6 +717,7 @@ export function App() {
             onMoveSetlistToFolder={handleMoveSetlistToFolder}
             onCreateFolder={handleCreateFolder}
             onDeleteFolder={handleDeleteFolder}
+            onToggleSongFolder={handleToggleSongFolder}
             onOpenSong={handleOpenSong}
             onPlaySetlist={handlePlaySetlist}
           />

@@ -34,6 +34,7 @@ interface SetlistManagerProps {
   onMoveSetlistToFolder: (setlistId: string, folderId: string | null) => void;
   onCreateFolder: (name: string, parentId: string | null) => string;
   onDeleteFolder: (folderId: string) => void;
+  onToggleSongFolder: (songId: string, folderId: string) => void;
   onOpenSong: (songId: string) => void;
   onPlaySetlist: (setlistId: string, startIndex?: number) => void;
 }
@@ -49,6 +50,7 @@ export const SetlistManager: React.FC<SetlistManagerProps> = ({
   onMoveSetlistToFolder,
   onCreateFolder,
   onDeleteFolder,
+  onToggleSongFolder,
   onOpenSong,
   onPlaySetlist,
 }) => {
@@ -66,6 +68,7 @@ export const SetlistManager: React.FC<SetlistManagerProps> = ({
   const [showInlineFolderInput, setShowInlineFolderInput] = useState(false);
 
   const [addingToSetlistId, setAddingToSetlistId] = useState<string | null>(null);
+  const [addingToFolder, setAddingToFolder] = useState(false);
 
   const songMap = new Map(songs.map((s) => [s.id, s]));
   const folderMap = new Map(folders.map((f) => [f.id, f]));
@@ -93,15 +96,16 @@ export const SetlistManager: React.FC<SetlistManagerProps> = ({
     [setlists, currentFolderId]
   );
 
-  // Special smart songs inside Favoritos or Offline system folders
-  const smartFolderSongs = useMemo(() => {
+  // Songs inside the currently open folder (system or custom)
+  const folderSongs = useMemo(() => {
+    if (!currentFolderId) return [];
     if (currentFolderId === 'folder-favorites') {
       return songs.filter((s) => s.isFavorite);
     }
     if (currentFolderId === 'folder-offline') {
       return songs.filter((s) => s.isOffline);
     }
-    return [];
+    return songs.filter((s) => s.folderIds?.includes(currentFolderId));
   }, [currentFolderId, songs]);
 
   const handleOpenCreateSetlist = () => {
@@ -170,7 +174,8 @@ export const SetlistManager: React.FC<SetlistManagerProps> = ({
     if (folderId === 'folder-offline') {
       return `${songs.filter((s) => s.isOffline).length} cifras • ${subCount + slCount} itens`;
     }
-    return `${subCount} subpastas • ${slCount} repertórios`;
+    const directSongs = songs.filter((s) => s.folderIds?.includes(folderId)).length;
+    return `${directSongs} cifras • ${subCount} subpastas • ${slCount} repertórios`;
   };
 
   return (
@@ -540,39 +545,124 @@ export const SetlistManager: React.FC<SetlistManagerProps> = ({
         </div>
       )}
 
-      {/* Smart Songs inside Favoritos or Offline folder */}
-      {smartFolderSongs.length > 0 && (
+      {/* Songs directly inside the open folder */}
+      {currentFolderId && (
         <div className="space-y-2.5">
-          <p className="text-xs font-bold uppercase tracking-wider text-zinc-400">
-            {currentFolderId === 'folder-favorites'
-              ? `Cifras Favoritas (${smartFolderSongs.length})`
-              : `Cifras Salvas Offline (${smartFolderSongs.length})`}
-          </p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            {smartFolderSongs.map((s) => {
-              const key = transposeKey(s.originalKey, s.transposeSteps, s.preferFlats);
-              return (
-                <button
-                  key={s.id}
-                  type="button"
-                  onClick={() => onOpenSong(s.id)}
-                  className={`rounded-2xl border p-3.5 text-left flex items-center justify-between gap-3 transition cursor-pointer ${
-                    isDark
-                      ? 'bg-zinc-950/70 border-white/10 hover:border-purple-500/50'
-                      : 'bg-white border-zinc-200 hover:border-purple-400'
-                  }`}
-                >
-                  <div className="min-w-0">
-                    <p className="font-bold text-sm truncate">{s.title}</p>
-                    <p className="text-xs text-zinc-400 truncate">{s.artist}</p>
-                  </div>
-                  <span className="px-2 py-0.5 rounded-md text-xs font-bold font-mono-cifra bg-purple-500/20 text-purple-300 shrink-0">
-                    {key}
-                  </span>
-                </button>
-              );
-            })}
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs font-bold uppercase tracking-wider text-zinc-400">
+              {currentFolderId === 'folder-favorites'
+                ? `Cifras Favoritas (${folderSongs.length})`
+                : currentFolderId === 'folder-offline'
+                ? `Cifras Salvas Offline (${folderSongs.length})`
+                : `Cifras nesta pasta (${folderSongs.length})`}
+            </p>
+            <button
+              type="button"
+              onClick={() => setAddingToFolder((v) => !v)}
+              className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer ${
+                isDark
+                  ? 'bg-purple-500/15 text-purple-300 hover:bg-purple-500/25'
+                  : 'bg-purple-50 text-purple-700 hover:bg-purple-100'
+              }`}
+            >
+              <Plus className="w-3.5 h-3.5" />
+              Adicionar Cifra na Pasta
+            </button>
           </div>
+
+          {addingToFolder && (
+            <div
+              className={`rounded-2xl border p-3 space-y-2 max-h-60 overflow-y-auto ${
+                isDark ? 'bg-zinc-950 border-purple-500/30' : 'bg-white border-purple-200'
+              }`}
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-semibold text-zinc-400">
+                  Escolha uma cifra para colocar nesta pasta:
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setAddingToFolder(false)}
+                  className="text-xs text-zinc-400 hover:text-zinc-200 cursor-pointer"
+                >
+                  Fechar
+                </button>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                {songs.map((s) => {
+                  const alreadyIn =
+                    currentFolderId === 'folder-favorites'
+                      ? s.isFavorite
+                      : currentFolderId === 'folder-offline'
+                      ? Boolean(s.isOffline)
+                      : Boolean(s.folderIds?.includes(currentFolderId));
+                  return (
+                    <button
+                      key={s.id}
+                      type="button"
+                      onClick={() => onToggleSongFolder(s.id, currentFolderId)}
+                      className={`px-3 py-2 rounded-xl text-xs font-medium text-left flex items-center justify-between gap-2 transition cursor-pointer ${
+                        alreadyIn
+                          ? isDark
+                            ? 'bg-purple-500/20 text-purple-300'
+                            : 'bg-purple-50 text-purple-700'
+                          : isDark
+                          ? 'bg-zinc-900 hover:bg-zinc-800 text-zinc-200'
+                          : 'bg-zinc-50 hover:bg-zinc-100 text-zinc-700'
+                      }`}
+                    >
+                      <span className="truncate">
+                        {s.title} <span className="opacity-60">• {s.artist}</span>
+                      </span>
+                      <span className="shrink-0 text-[11px] font-bold">
+                        {alreadyIn ? '✓ Na pasta' : '+ Colocar'}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {folderSongs.length > 0 && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {folderSongs.map((s) => {
+                const key = transposeKey(s.originalKey, s.transposeSteps, s.preferFlats);
+                return (
+                  <div
+                    key={s.id}
+                    className={`rounded-2xl border p-3.5 flex items-center justify-between gap-2 transition ${
+                      isDark
+                        ? 'bg-zinc-950/70 border-white/10 hover:border-purple-500/50'
+                        : 'bg-white border-zinc-200 hover:border-purple-400'
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => onOpenSong(s.id)}
+                      className="min-w-0 flex-1 text-left flex items-center justify-between gap-3 cursor-pointer"
+                    >
+                      <div className="min-w-0">
+                        <p className="font-bold text-sm truncate">{s.title}</p>
+                        <p className="text-xs text-zinc-400 truncate">{s.artist}</p>
+                      </div>
+                      <span className="px-2 py-0.5 rounded-md text-xs font-bold font-mono-cifra bg-purple-500/20 text-purple-300 shrink-0">
+                        {key}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onToggleSongFolder(s.id, currentFolderId)}
+                      title="Remover desta pasta"
+                      className="p-1.5 rounded-lg text-zinc-500 hover:text-rose-400 hover:bg-rose-500/10 transition cursor-pointer shrink-0"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
       )}
 

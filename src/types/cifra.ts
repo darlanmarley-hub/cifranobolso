@@ -13,6 +13,7 @@ export interface Song {
   melody?: string; // Lead sheet melody notation for Sax/Flute (e.g. "[C] E4:4 G4:4 | [G] D4:2")
   isFavorite: boolean;
   isOffline?: boolean; // Explicitly saved for offline stage/practice access
+  folderIds?: string[]; // Custom folders in Repertórios where the user placed this song
   preferFlats?: boolean;
   createdAt: string;
   updatedAt: string;
