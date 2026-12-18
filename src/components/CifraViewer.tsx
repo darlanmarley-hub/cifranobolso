@@ -17,6 +17,7 @@ import {
   Guitar,
   X,
   RotateCcw,
+  Edit3,
 } from 'lucide-react';
 import type { AppSettings, Setlist, Song } from '../types/cifra';
 import {
@@ -38,6 +39,7 @@ interface CifraViewerProps {
   setlistSongs?: Song[];
   setlistIndex?: number;
   onBack: () => void;
+  onEdit: () => void;
   onUpdateSong: (updated: Partial<Song>) => void;
   onUpdateSettings: (updated: Partial<AppSettings>) => void;
   onNavigateSetlist?: (newIndex: number) => void;
@@ -50,6 +52,7 @@ export const CifraViewer: React.FC<CifraViewerProps> = ({
   setlistSongs = [],
   setlistIndex = 0,
   onBack,
+  onEdit,
   onUpdateSong,
   onUpdateSettings,
   onNavigateSetlist,
@@ -185,7 +188,20 @@ export const CifraViewer: React.FC<CifraViewerProps> = ({
           {activeSetlist ? activeSetlist.name : 'Voltar'}
         </button>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-2">
+          <button
+            onClick={onEdit}
+            title="Editar partitura / cifra"
+            className={`inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border text-sm font-semibold transition cursor-pointer ${
+              isDark
+                ? 'border-purple-500/30 bg-purple-500/15 text-purple-300 hover:bg-purple-500/25'
+                : 'border-purple-200 bg-purple-50 text-purple-700 hover:bg-purple-100'
+            }`}
+          >
+            <Edit3 className="w-4.5 h-4.5" />
+            <span>Editar Partitura</span>
+          </button>
+
           <button
             onClick={toggleFullscreen}
             title="Tela cheia"

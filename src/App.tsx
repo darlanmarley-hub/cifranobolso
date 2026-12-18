@@ -731,6 +731,10 @@ export function App() {
             }
             onUpdateSong={(updated) => handleUpdateSong(selectedSong.id, updated)}
             onUpdateSettings={handleUpdateSettings}
+            onEdit={() => {
+              setEditingSongId(selectedSong.id);
+              setActiveView('editor');
+            }}
             onNavigateSetlist={handleNavigateSetlist}
           />
         )}
