@@ -280,8 +280,132 @@ export const SongList: React.FC<SongListProps> = ({
           />
         </div>
 
-        {/* Organized Quick Filters Grid (no horizontal scrollbar) */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        {/* Mobile Dropdown Filter Menu */}
+        <div ref={filterMenuRef} className="relative sm:hidden">
+          <button
+            type="button"
+            onClick={() => setShowFilterMenu((v) => !v)}
+            className={`w-full px-4 py-2.5 rounded-2xl border text-sm font-semibold flex items-center justify-between transition cursor-pointer ${
+              isDark
+                ? 'bg-zinc-900 border-white/10 text-zinc-100'
+                : 'bg-white border-zinc-200 text-zinc-800 shadow-xs'
+            }`}
+          >
+            <span className="flex items-center gap-2">
+              <SlidersHorizontal className="w-4 h-4 text-purple-400" />
+              {onlyFavorites
+                ? `Favoritas (${songs.filter((s) => s.isFavorite).length})`
+                : onlyOffline
+                ? `Offline (${songs.filter((s) => s.isOffline).length})`
+                : `Todas as Cifras (${songs.length})`}
+            </span>
+            <ChevronDown
+              className={`w-4 h-4 text-zinc-400 transition ${showFilterMenu ? 'rotate-180' : ''}`}
+            />
+          </button>
+
+          {showFilterMenu && (
+            <div
+              className={`absolute left-0 right-0 mt-2 rounded-2xl border p-2 z-30 shadow-xl space-y-1 ${
+                isDark ? 'bg-zinc-950 border-purple-500/25' : 'bg-white border-zinc-200'
+              }`}
+            >
+              <button
+                type="button"
+                onClick={() => {
+                  setOnlyFavorites(false);
+                  setOnlyOffline(false);
+                  setSelectedTag('all');
+                  setShowFilterMenu(false);
+                }}
+                className={`w-full px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-between transition cursor-pointer ${
+                  !onlyFavorites && !onlyOffline && selectedTag === 'all'
+                    ? 'bg-gradient-to-r from-purple-600 to-violet-600 text-white'
+                    : isDark
+                    ? 'hover:bg-zinc-900 text-zinc-200'
+                    : 'hover:bg-zinc-100 text-zinc-700'
+                }`}
+              >
+                <span>Todas</span>
+                <span className="text-xs opacity-80">{songs.length}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setOnlyFavorites((v) => !v);
+                  setOnlyOffline(false);
+                  setShowFilterMenu(false);
+                }}
+                className={`w-full px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-between transition cursor-pointer ${
+                  onlyFavorites
+                    ? 'bg-rose-600 text-white'
+                    : isDark
+                    ? 'hover:bg-zinc-900 text-zinc-200'
+                    : 'hover:bg-zinc-100 text-zinc-700'
+                }`}
+              >
+                <span className="flex items-center gap-2">
+                  <Heart className={`w-4 h-4 ${onlyFavorites ? 'fill-white' : 'text-rose-400'}`} />
+                  Favoritas
+                </span>
+                <span className="text-xs opacity-80">
+                  {songs.filter((s) => s.isFavorite).length}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setOnlyOffline((v) => !v);
+                  setOnlyFavorites(false);
+                  setShowFilterMenu(false);
+                }}
+                className={`w-full px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-between transition cursor-pointer ${
+                  onlyOffline
+                    ? 'bg-emerald-600 text-white'
+                    : isDark
+                    ? 'hover:bg-zinc-900 text-zinc-200'
+                    : 'hover:bg-zinc-100 text-zinc-700'
+                }`}
+              >
+                <span className="flex items-center gap-2">
+                  <CheckCircle2 className={`w-4 h-4 ${onlyOffline ? 'text-white' : 'text-emerald-400'}`} />
+                  Offline
+                </span>
+                <span className="text-xs opacity-80">
+                  {songs.filter((s) => s.isOffline).length}
+                </span>
+              </button>
+
+              {songs.length > 0 && (
+                <button
+                  type="button"
+                  onClick={async () => {
+                    await onMakeAllOffline();
+                    setShowFilterMenu(false);
+                  }}
+                  disabled={songs.every((s) => s.isOffline)}
+                  className={`w-full px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-between transition ${
+                    songs.every((s) => s.isOffline)
+                      ? 'text-emerald-400 bg-emerald-500/10 cursor-default'
+                      : isDark
+                      ? 'text-purple-300 bg-purple-500/15 hover:bg-purple-500/25 cursor-pointer'
+                      : 'text-purple-700 bg-purple-50 hover:bg-purple-100 cursor-pointer'
+                  }`}
+                >
+                  <span className="flex items-center gap-2">
+                    <CloudDownload className="w-4 h-4" />
+                    {songs.every((s) => s.isOffline) ? 'Tudo Offline ✓' : 'Deixar Tudo Offline'}
+                  </span>
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Desktop Quick Filters Grid */}
+        <div className="hidden sm:grid sm:grid-cols-4 gap-2">
           <button
             onClick={() => {
               setOnlyFavorites(false);
