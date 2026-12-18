@@ -39,7 +39,6 @@ interface SongListProps {
   onDeleteSong: (songId: string) => void;
   onToggleFavorite: (songId: string) => void;
   onToggleOffline: (songId: string) => void;
-  onMakeAllOffline: () => Promise<void> | void;
   onAddToSetlist: (songId: string, setlistId: string) => void;
 }
 
@@ -56,7 +55,6 @@ export const SongList: React.FC<SongListProps> = ({
   onDeleteSong,
   onToggleFavorite,
   onToggleOffline,
-  onMakeAllOffline,
   onAddToSetlist,
 }) => {
   const [query, setQuery] = useState('');
@@ -195,26 +193,6 @@ export const SongList: React.FC<SongListProps> = ({
           <span>Offline</span>
           <span className="opacity-80">({songs.filter((s) => s.isOffline).length})</span>
         </button>
-
-        {songs.length > 0 && (
-          <button
-            type="button"
-            onClick={async () => {
-              await onMakeAllOffline();
-            }}
-            disabled={songs.every((s) => s.isOffline)}
-            className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition ${
-              songs.every((s) => s.isOffline)
-                ? 'text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 cursor-default'
-                : isDark
-                ? 'text-purple-300 bg-purple-500/15 border border-purple-500/30 hover:bg-purple-500/25 cursor-pointer'
-                : 'text-purple-700 bg-purple-50 border border-purple-200 hover:bg-purple-100 cursor-pointer'
-            }`}
-          >
-            <CloudDownload className="w-3.5 h-3.5" />
-            <span>{songs.every((s) => s.isOffline) ? 'Tudo Offline ✓' : 'Tudo Offline'}</span>
-          </button>
-        )}
       </div>
 
       {/* Modern Hero Banner */}

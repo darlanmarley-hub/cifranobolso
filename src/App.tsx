@@ -8,6 +8,7 @@ import {
   Piano,
   WifiOff,
   User,
+  CloudDownload,
 } from 'lucide-react';
 import type { ActiveView, AppSettings, Folder, Setlist, Song, UserProfile } from './types/cifra';
 import { SAMPLE_SETLISTS, SAMPLE_SONGS } from './data/sampleSongs';
@@ -574,6 +575,28 @@ export function App() {
               <span className="hidden md:inline">Teclado</span>
             </button>
 
+            {songs.length > 0 && (
+              <button
+                type="button"
+                onClick={handleMakeAllOffline}
+                disabled={songs.every((s) => s.isOffline)}
+                title={
+                  songs.every((s) => s.isOffline)
+                    ? 'Tudo Offline ✓'
+                    : 'Deixar Tudo Offline'
+                }
+                className={`p-2 rounded-xl transition ${
+                  songs.every((s) => s.isOffline)
+                    ? 'text-emerald-400/80 cursor-default'
+                    : isDark
+                    ? 'text-slate-400 hover:text-slate-200 hover:bg-white/10 cursor-pointer'
+                    : 'text-slate-500 hover:text-slate-700 hover:bg-slate-100 cursor-pointer'
+                }`}
+              >
+                <CloudDownload className="w-4.5 h-4.5" />
+              </button>
+            )}
+
             <button
               onClick={() =>
                 handleUpdateSettings({ theme: isDark ? 'light' : 'dark' })
@@ -642,7 +665,6 @@ export function App() {
             onDeleteSong={handleDeleteSong}
             onToggleFavorite={handleToggleFavorite}
             onToggleOffline={handleToggleOffline}
-            onMakeAllOffline={handleMakeAllOffline}
             onAddToSetlist={handleAddToSetlist}
           />
         )}
