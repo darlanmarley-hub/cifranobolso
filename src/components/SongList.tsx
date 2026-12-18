@@ -62,10 +62,8 @@ export const SongList: React.FC<SongListProps> = ({
   const [query, setQuery] = useState('');
   const [onlyFavorites, setOnlyFavorites] = useState(false);
   const [onlyOffline, setOnlyOffline] = useState(false);
-  const [selectedTag, setSelectedTag] = useState<string>('all');
   const [setlistMenuSongId, setSetlistMenuSongId] = useState<string | null>(null);
   const [showNewMenu, setShowNewMenu] = useState(false);
-  const [showFilterMenu, setShowFilterMenu] = useState(false);
   const [showAudioModal, setShowAudioModal] = useState(false);
   const [isDraggingAudio, setIsDraggingAudio] = useState(false);
   const [isAnalyzingAudio, setIsAnalyzingAudio] = useState(false);
@@ -73,25 +71,17 @@ export const SongList: React.FC<SongListProps> = ({
   const uploadInputRef = useRef<HTMLInputElement | null>(null);
   const audioInputRef = useRef<HTMLInputElement | null>(null);
   const newMenuRef = useRef<HTMLDivElement | null>(null);
-  const filterMenuRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    if (!showNewMenu && !showFilterMenu) return;
+    if (!showNewMenu) return;
     const handleClickOutside = (e: PointerEvent) => {
-      if (showNewMenu && newMenuRef.current && !newMenuRef.current.contains(e.target as Node)) {
+      if (newMenuRef.current && !newMenuRef.current.contains(e.target as Node)) {
         setShowNewMenu(false);
-      }
-      if (
-        showFilterMenu &&
-        filterMenuRef.current &&
-        !filterMenuRef.current.contains(e.target as Node)
-      ) {
-        setShowFilterMenu(false);
       }
     };
     document.addEventListener('pointerdown', handleClickOutside);
     return () => document.removeEventListener('pointerdown', handleClickOutside);
-  }, [showNewMenu, showFilterMenu]);
+  }, [showNewMenu]);
 
   const processAudioFile = async (file: File) => {
     setShowNewMenu(false);
@@ -131,18 +121,11 @@ export const SongList: React.FC<SongListProps> = ({
     setShowNewMenu(false);
   };
 
-  const allTags = useMemo(() => {
-    const tagSet = new Set<string>();
-    songs.forEach((s) => s.tags.forEach((t) => tagSet.add(t)));
-    return Array.from(tagSet).sort();
-  }, [songs]);
-
   const filteredSongs = useMemo(() => {
     const q = query.trim().toLowerCase();
     return songs.filter((song) => {
       if (onlyFavorites && !song.isFavorite) return false;
       if (onlyOffline && !song.isOffline) return false;
-      if (selectedTag !== 'all' && !song.tags.includes(selectedTag)) return false;
       if (!q) return true;
       return (
         song.title.toLowerCase().includes(q) ||
@@ -151,131 +134,86 @@ export const SongList: React.FC<SongListProps> = ({
         song.tags.some((t) => t.toLowerCase().includes(q))
       );
     });
-  }, [songs, query, onlyFavorites, onlyOffline, selectedTag]);
+  }, [songs, query, onlyFavorites, onlyOffline]);
 
   return (
     <div className="space-y-6">
-      {/* Dropdown Filter Menu (Mobile & PC) */}
-      <div ref={filterMenuRef} className="relative w-full sm:w-80">
+      {/* Direct Filter Buttons below top header (Mobile & PC) */}
+      <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
-          onClick={() => setShowFilterMenu((v) => !v)}
-          className={`w-full px-4 py-2.5 rounded-2xl border text-sm font-semibold flex items-center justify-between transition cursor-pointer ${
-            isDark
-              ? 'bg-zinc-900 border-white/10 text-zinc-100'
-              : 'bg-white border-zinc-200 text-zinc-800 shadow-xs'
+          onClick={() => {
+            setOnlyFavorites(false);
+            setOnlyOffline(false);
+          }}
+          className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition cursor-pointer ${
+            !onlyFavorites && !onlyOffline
+              ? 'bg-gradient-to-r from-purple-600 to-violet-600 text-white shadow-sm'
+              : isDark
+              ? 'bg-zinc-900 border border-white/10 text-zinc-200 hover:bg-zinc-800'
+              : 'bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-100 shadow-xs'
           }`}
         >
-          <span className="flex items-center gap-2">
-            <SlidersHorizontal className="w-4 h-4 text-purple-400" />
-            {onlyFavorites
-              ? `Favoritas (${songs.filter((s) => s.isFavorite).length})`
-              : onlyOffline
-              ? `Offline (${songs.filter((s) => s.isOffline).length})`
-              : `Todas as Cifras (${songs.length})`}
-          </span>
-          <ChevronDown
-            className={`w-4 h-4 text-zinc-400 transition ${showFilterMenu ? 'rotate-180' : ''}`}
-          />
+          <span>Todas</span>
+          <span className="opacity-80">({songs.length})</span>
         </button>
 
-        {showFilterMenu && (
-          <div
-            className={`absolute left-0 right-0 mt-2 rounded-2xl border p-2 z-40 shadow-xl space-y-1 ${
-              isDark ? 'bg-zinc-950 border-purple-500/25' : 'bg-white border-zinc-200'
+        <button
+          type="button"
+          onClick={() => {
+            setOnlyFavorites((v) => !v);
+            setOnlyOffline(false);
+          }}
+          className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition cursor-pointer ${
+            onlyFavorites
+              ? 'bg-rose-600 text-white shadow-sm'
+              : isDark
+              ? 'bg-zinc-900 border border-white/10 text-zinc-200 hover:bg-zinc-800'
+              : 'bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-100 shadow-xs'
+          }`}
+        >
+          <Heart className={`w-3.5 h-3.5 ${onlyFavorites ? 'fill-white' : 'text-rose-400'}`} />
+          <span>Favoritas</span>
+          <span className="opacity-80">({songs.filter((s) => s.isFavorite).length})</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            setOnlyOffline((v) => !v);
+            setOnlyFavorites(false);
+          }}
+          className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition cursor-pointer ${
+            onlyOffline
+              ? 'bg-emerald-600 text-white shadow-sm'
+              : isDark
+              ? 'bg-zinc-900 border border-white/10 text-zinc-200 hover:bg-zinc-800'
+              : 'bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-100 shadow-xs'
+          }`}
+        >
+          <CheckCircle2 className={`w-3.5 h-3.5 ${onlyOffline ? 'text-white' : 'text-emerald-400'}`} />
+          <span>Offline</span>
+          <span className="opacity-80">({songs.filter((s) => s.isOffline).length})</span>
+        </button>
+
+        {songs.length > 0 && (
+          <button
+            type="button"
+            onClick={async () => {
+              await onMakeAllOffline();
+            }}
+            disabled={songs.every((s) => s.isOffline)}
+            className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition ${
+              songs.every((s) => s.isOffline)
+                ? 'text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 cursor-default'
+                : isDark
+                ? 'text-purple-300 bg-purple-500/15 border border-purple-500/30 hover:bg-purple-500/25 cursor-pointer'
+                : 'text-purple-700 bg-purple-50 border border-purple-200 hover:bg-purple-100 cursor-pointer'
             }`}
           >
-            <button
-              type="button"
-              onClick={() => {
-                setOnlyFavorites(false);
-                setOnlyOffline(false);
-                setSelectedTag('all');
-                setShowFilterMenu(false);
-              }}
-              className={`w-full px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-between transition cursor-pointer ${
-                !onlyFavorites && !onlyOffline && selectedTag === 'all'
-                  ? 'bg-gradient-to-r from-purple-600 to-violet-600 text-white'
-                  : isDark
-                  ? 'hover:bg-zinc-900 text-zinc-200'
-                  : 'hover:bg-zinc-100 text-zinc-700'
-              }`}
-            >
-              <span>Todas</span>
-              <span className="text-xs opacity-80">{songs.length}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                setOnlyFavorites((v) => !v);
-                setOnlyOffline(false);
-                setShowFilterMenu(false);
-              }}
-              className={`w-full px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-between transition cursor-pointer ${
-                onlyFavorites
-                  ? 'bg-rose-600 text-white'
-                  : isDark
-                  ? 'hover:bg-zinc-900 text-zinc-200'
-                  : 'hover:bg-zinc-100 text-zinc-700'
-              }`}
-            >
-              <span className="flex items-center gap-2">
-                <Heart className={`w-4 h-4 ${onlyFavorites ? 'fill-white' : 'text-rose-400'}`} />
-                Favoritas
-              </span>
-              <span className="text-xs opacity-80">
-                {songs.filter((s) => s.isFavorite).length}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                setOnlyOffline((v) => !v);
-                setOnlyFavorites(false);
-                setShowFilterMenu(false);
-              }}
-              className={`w-full px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-between transition cursor-pointer ${
-                onlyOffline
-                  ? 'bg-emerald-600 text-white'
-                  : isDark
-                  ? 'hover:bg-zinc-900 text-zinc-200'
-                  : 'hover:bg-zinc-100 text-zinc-700'
-              }`}
-            >
-              <span className="flex items-center gap-2">
-                <CheckCircle2 className={`w-4 h-4 ${onlyOffline ? 'text-white' : 'text-emerald-400'}`} />
-                Offline
-              </span>
-              <span className="text-xs opacity-80">
-                {songs.filter((s) => s.isOffline).length}
-              </span>
-            </button>
-
-            {songs.length > 0 && (
-              <button
-                type="button"
-                onClick={async () => {
-                  await onMakeAllOffline();
-                  setShowFilterMenu(false);
-                }}
-                disabled={songs.every((s) => s.isOffline)}
-                className={`w-full px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-between transition ${
-                  songs.every((s) => s.isOffline)
-                    ? 'text-emerald-400 bg-emerald-500/10 cursor-default'
-                    : isDark
-                    ? 'text-purple-300 bg-purple-500/15 hover:bg-purple-500/25 cursor-pointer'
-                    : 'text-purple-700 bg-purple-50 hover:bg-purple-100 cursor-pointer'
-                }`}
-              >
-                <span className="flex items-center gap-2">
-                  <CloudDownload className="w-4 h-4" />
-                  {songs.every((s) => s.isOffline) ? 'Tudo Offline ✓' : 'Deixar Tudo Offline'}
-                </span>
-              </button>
-            )}
-          </div>
+            <CloudDownload className="w-3.5 h-3.5" />
+            <span>{songs.every((s) => s.isOffline) ? 'Tudo Offline ✓' : 'Tudo Offline'}</span>
+          </button>
         )}
       </div>
 
@@ -412,29 +350,6 @@ export const SongList: React.FC<SongListProps> = ({
             }`}
           />
         </div>
-
-        {/* Clean Category Select */}
-        {allTags.length > 0 && (
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-semibold text-zinc-400 shrink-0">Categoria:</span>
-            <select
-              value={selectedTag}
-              onChange={(e) => setSelectedTag(e.target.value)}
-              className={`w-full sm:w-56 px-3 py-2 rounded-xl border text-xs font-semibold outline-none cursor-pointer ${
-                isDark
-                  ? 'bg-zinc-900 border-white/10 text-zinc-200'
-                  : 'bg-white border-zinc-200 text-zinc-700'
-              }`}
-            >
-              <option value="all">Todas as categorias</option>
-              {allTags.map((tag) => (
-                <option key={tag} value={tag}>
-                  {tag}
-                </option>
-              ))}
-            </select>
-          </div>
-        )}
       </div>
 
       {/* Song Grid */}
