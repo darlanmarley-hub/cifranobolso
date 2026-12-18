@@ -295,21 +295,31 @@ export const CifraViewer: React.FC<CifraViewerProps> = ({
           {/* Row 2: Auto-scroll + Display Toggles */}
           <div className="flex flex-wrap items-center justify-between gap-2.5 pt-2.5 border-t border-white/10">
             {/* Auto-scroll */}
-            <div className="order-2 sm:order-1 inline-flex flex-wrap items-center gap-2 pb-1.5 border-b-2 border-purple-500/70">
+            <div
+              className={`order-2 sm:order-1 inline-flex items-center rounded-xl border p-1 gap-1 ${
+                isScrolling
+                  ? 'border-purple-500 bg-purple-500/15'
+                  : isDark
+                  ? 'border-white/10 bg-zinc-900'
+                  : 'border-slate-200 bg-slate-50'
+              }`}
+            >
               <button
                 onClick={() => setIsScrolling((s) => !s)}
-                className={`inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border text-sm font-bold transition cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-bold transition cursor-pointer ${
                   isScrolling
-                    ? 'border-purple-500 bg-purple-500/20 text-purple-300'
+                    ? 'bg-purple-600 text-white'
                     : isDark
-                    ? 'border-white/10 bg-zinc-900 text-purple-400 hover:bg-zinc-800'
-                    : 'border-slate-200 bg-slate-50 text-purple-600 hover:bg-slate-100'
+                    ? 'text-purple-400 hover:bg-purple-500/20'
+                    : 'text-purple-600 hover:bg-purple-100'
                 }`}
                 title="Rolagem automática (Espaço)"
               >
                 {isScrolling ? <Pause className="w-4.5 h-4.5" /> : <Play className="w-4.5 h-4.5" />}
                 <span>{isScrolling ? 'Parar' : 'Rolar'}</span>
               </button>
+
+              <div className="h-5 w-px bg-white/10 mx-0.5" />
 
               <button
                 type="button"
@@ -318,17 +328,17 @@ export const CifraViewer: React.FC<CifraViewerProps> = ({
                 }
                 disabled={settings.scrollSpeed <= 1}
                 title="Diminuir velocidade da rolagem"
-                className={`p-2.5 rounded-xl border transition cursor-pointer disabled:opacity-40 disabled:cursor-default ${
+                className={`p-2 rounded-lg transition cursor-pointer disabled:opacity-40 disabled:cursor-default ${
                   isDark
-                    ? 'border-white/10 bg-zinc-900 text-zinc-200 hover:bg-purple-500/20 hover:text-purple-300'
-                    : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-purple-100 hover:text-purple-700'
+                    ? 'text-zinc-200 hover:bg-purple-500/20 hover:text-purple-300'
+                    : 'text-slate-700 hover:bg-purple-100 hover:text-purple-700'
                 }`}
               >
                 <Minus className="w-4.5 h-4.5" />
               </button>
 
               <span
-                className={`text-sm font-mono-cifra min-w-8 text-center font-bold ${
+                className={`text-sm font-mono-cifra min-w-7 text-center font-bold ${
                   isDark ? 'text-zinc-200' : 'text-slate-700'
                 }`}
               >
@@ -342,14 +352,16 @@ export const CifraViewer: React.FC<CifraViewerProps> = ({
                 }
                 disabled={settings.scrollSpeed >= 10}
                 title="Aumentar velocidade da rolagem"
-                className={`p-2.5 rounded-xl border transition cursor-pointer disabled:opacity-40 disabled:cursor-default ${
+                className={`p-2 rounded-lg transition cursor-pointer disabled:opacity-40 disabled:cursor-default ${
                   isDark
-                    ? 'border-white/10 bg-zinc-900 text-zinc-200 hover:bg-purple-500/20 hover:text-purple-300'
-                    : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-purple-100 hover:text-purple-700'
+                    ? 'text-zinc-200 hover:bg-purple-500/20 hover:text-purple-300'
+                    : 'text-slate-700 hover:bg-purple-100 hover:text-purple-700'
                 }`}
               >
                 <Plus className="w-4.5 h-4.5" />
               </button>
+
+              <div className="h-5 w-px bg-white/10 mx-0.5" />
 
               <button
                 type="button"
@@ -359,10 +371,10 @@ export const CifraViewer: React.FC<CifraViewerProps> = ({
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
                 title="Resetar rolagem (parar, voltar ao topo e velocidade 3x)"
-                className={`p-2.5 rounded-xl border transition cursor-pointer ${
+                className={`p-2 rounded-lg transition cursor-pointer ${
                   isDark
-                    ? 'border-white/10 bg-zinc-900 text-zinc-300 hover:text-purple-300 hover:bg-zinc-800'
-                    : 'border-slate-200 bg-slate-50 text-slate-600 hover:text-purple-600 hover:bg-slate-100'
+                    ? 'text-zinc-300 hover:text-purple-300 hover:bg-zinc-800'
+                    : 'text-slate-600 hover:text-purple-600 hover:bg-slate-200/70'
                 }`}
               >
                 <RotateCcw className="w-4.5 h-4.5" />
