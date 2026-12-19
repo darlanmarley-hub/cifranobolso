@@ -540,7 +540,7 @@ export const CifraViewer: React.FC<CifraViewerProps> = ({
                     : 'bg-slate-100 text-slate-600 border-slate-200'
                 }`}
               >
-                {rhythmInfo.timeSignature} • ~{rhythmInfo.bpm} BPM {showMeasures ? '• Compassos' : ''}
+                {showMeasures ? 'Compassos ✓' : 'Compassos'}
               </button>
               {!isKeyboard && song.capo > 0 && (
                 <span
