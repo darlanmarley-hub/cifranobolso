@@ -357,20 +357,11 @@ export async function handleImport(targetUrl: string) {
     capo = Number(capoMatch[1]) || 0;
   }
 
-  let genre = '';
-  const genreMatch = html.match(
-    /"position"\s*:\s*2\s*,\s*"name"\s*:\s*"([^"]+)"\s*,\s*"item"\s*:\s*"[^"]*\/estilos\//i
-  );
-  if (genreMatch) {
-    genre = decodeHtmlEntities(genreMatch[1]).trim();
-  }
-
   return {
     title: title || 'Cifra Importada',
     artist: artist || 'Artista',
     originalKey,
     capo,
-    genre: genre || undefined,
     content,
     sourceUrl: parsedUrl.toString(),
   };
