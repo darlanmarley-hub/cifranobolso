@@ -768,8 +768,6 @@ export function App() {
             offlineSongs={songs.filter((s) => s.isOffline).length}
             totalSetlists={setlists.length}
             onUpdateProfile={setProfile}
-            onMakeAllOffline={handleMakeAllOffline}
-            onOpenSettings={() => setShowSettingsModal(true)}
           />
         )}
       </main>

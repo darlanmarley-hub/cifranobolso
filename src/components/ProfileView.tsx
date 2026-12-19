@@ -2,7 +2,6 @@ import React, { useRef, useState } from 'react';
 import {
   Camera,
   CheckCircle2,
-  CloudDownload,
   Heart,
   ListMusic,
   Mail,
@@ -24,8 +23,6 @@ interface ProfileViewProps {
   offlineSongs: number;
   totalSetlists: number;
   onUpdateProfile: (updated: UserProfile) => void;
-  onMakeAllOffline: () => Promise<void> | void;
-  onOpenSettings: () => void;
 }
 
 export const ProfileView: React.FC<ProfileViewProps> = ({
@@ -37,8 +34,6 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   offlineSongs,
   totalSetlists,
   onUpdateProfile,
-  onMakeAllOffline,
-  onOpenSettings,
 }) => {
   const [isEditing, setIsEditing] = useState(false);
   const [name, setName] = useState(profile.name);
@@ -73,8 +68,6 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
     setSavedToast(true);
     setTimeout(() => setSavedToast(false), 2000);
   };
-
-  const allOffline = totalSongs > 0 && offlineSongs === totalSongs;
 
   return (
     <div className="space-y-6 max-w-3xl mx-auto">
@@ -291,47 +284,6 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             </div>
           );
         })}
-      </div>
-
-      {/* Account Actions */}
-      <div
-        className={`rounded-2xl border p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
-          isDark ? 'bg-zinc-950/80 border-white/10' : 'bg-white border-zinc-200 shadow-xs'
-        }`}
-      >
-        <div>
-          <h2 className="font-bold text-sm">Disponibilidade & Backup</h2>
-          <p className="text-xs text-zinc-400 mt-0.5">
-            Deixe todo o repertório salvo offline no aparelho ou exporte um backup.
-          </p>
-        </div>
-        <div className="flex items-center gap-2 flex-wrap">
-          <button
-            type="button"
-            onClick={onMakeAllOffline}
-            disabled={allOffline}
-            className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold transition ${
-              allOffline
-                ? 'bg-emerald-500/20 text-emerald-400 cursor-default'
-                : 'bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer'
-            }`}
-          >
-            <CloudDownload className="w-3.5 h-3.5" />
-            {allOffline ? 'Tudo Offline ✓' : 'Deixar Tudo Offline'}
-          </button>
-
-          <button
-            type="button"
-            onClick={onOpenSettings}
-            className={`px-4 py-2 rounded-xl border text-xs font-semibold transition cursor-pointer ${
-              isDark
-                ? 'border-white/10 hover:bg-white/10 text-zinc-200'
-                : 'border-zinc-200 hover:bg-zinc-50 text-zinc-700'
-            }`}
-          >
-            Backup (.json)
-          </button>
-        </div>
       </div>
     </div>
   );
