@@ -65,7 +65,6 @@ export const SongList: React.FC<SongListProps> = ({
 }) => {
   const [query, setQuery] = useState('');
   const [onlyFavorites, setOnlyFavorites] = useState(false);
-  const [onlyOffline, setOnlyOffline] = useState(false);
   const [setlistMenuSongId, setSetlistMenuSongId] = useState<string | null>(null);
   const [showNewMenu, setShowNewMenu] = useState(false);
   const [showAudioModal, setShowAudioModal] = useState(false);
@@ -151,7 +150,6 @@ export const SongList: React.FC<SongListProps> = ({
     const q = query.trim().toLowerCase();
     return songs.filter((song) => {
       if (onlyFavorites && !song.isFavorite) return false;
-      if (onlyOffline && !song.isOffline) return false;
       if (!q) return true;
       return (
         song.title.toLowerCase().includes(q) ||
@@ -160,7 +158,7 @@ export const SongList: React.FC<SongListProps> = ({
         song.tags.some((t) => t.toLowerCase().includes(q))
       );
     });
-  }, [songs, query, onlyFavorites, onlyOffline]);
+  }, [songs, query, onlyFavorites]);
 
   return (
     <div className="space-y-6">
@@ -170,10 +168,9 @@ export const SongList: React.FC<SongListProps> = ({
           type="button"
           onClick={() => {
             setOnlyFavorites(false);
-            setOnlyOffline(false);
           }}
           className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition cursor-pointer ${
-            !onlyFavorites && !onlyOffline
+            !onlyFavorites
               ? 'bg-gradient-to-r from-purple-600 to-violet-600 text-white shadow-sm'
               : isDark
               ? 'bg-zinc-900 border border-white/10 text-zinc-200 hover:bg-zinc-800'
@@ -188,7 +185,6 @@ export const SongList: React.FC<SongListProps> = ({
           type="button"
           onClick={() => {
             setOnlyFavorites((v) => !v);
-            setOnlyOffline(false);
           }}
           className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition cursor-pointer ${
             onlyFavorites
@@ -201,25 +197,6 @@ export const SongList: React.FC<SongListProps> = ({
           <Heart className={`w-3.5 h-3.5 ${onlyFavorites ? 'fill-white' : 'text-rose-400'}`} />
           <span>Favoritas</span>
           <span className="opacity-80">({songs.filter((s) => s.isFavorite).length})</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => {
-            setOnlyOffline((v) => !v);
-            setOnlyFavorites(false);
-          }}
-          className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition cursor-pointer ${
-            onlyOffline
-              ? 'bg-emerald-600 text-white shadow-sm'
-              : isDark
-              ? 'bg-zinc-900 border border-white/10 text-zinc-200 hover:bg-zinc-800'
-              : 'bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-100 shadow-xs'
-          }`}
-        >
-          <CheckCircle2 className={`w-3.5 h-3.5 ${onlyOffline ? 'text-white' : 'text-emerald-400'}`} />
-          <span>Offline</span>
-          <span className="opacity-80">({songs.filter((s) => s.isOffline).length})</span>
         </button>
       </div>
 
