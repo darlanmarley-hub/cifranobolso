@@ -60,6 +60,12 @@ export const CifraViewer: React.FC<CifraViewerProps> = ({
 }) => {
   const [isScrolling, setIsScrolling] = useState(false);
   const [selectedChord, setSelectedChord] = useState<string | null>(null);
+  const [hoveredChord, setHoveredChord] = useState<{
+    name: string;
+    x: number;
+    y: number;
+    placeBelow: boolean;
+  } | null>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showTabsExpanded, setShowTabsExpanded] = useState(false);
   const [showMeasures, setShowMeasures] = useState(true);
@@ -176,6 +182,18 @@ export const CifraViewer: React.FC<CifraViewerProps> = ({
     } catch {
       // Ignore fullscreen errors
     }
+  };
+
+  const handleChordHover = (chordName: string, el: HTMLElement) => {
+    const rect = el.getBoundingClientRect();
+    const clampedX = Math.max(96, Math.min(window.innerWidth - 96, rect.left + rect.width / 2));
+    const placeBelow = rect.top < 200;
+    setHoveredChord({
+      name: chordName,
+      x: clampedX,
+      y: placeBelow ? rect.bottom + 8 : rect.top - 8,
+      placeBelow,
+    });
   };
 
   const handleTranspose = (delta: number) => {
@@ -658,6 +676,8 @@ export const CifraViewer: React.FC<CifraViewerProps> = ({
                           <button
                             type="button"
                             onClick={() => setSelectedChord(tok.chordName!)}
+                            onMouseEnter={(e) => handleChordHover(tok.chordName!, e.currentTarget)}
+                            onMouseLeave={() => setHoveredChord(null)}
                             title={
                               beats
                                 ? `${tok.chordName} (~${beats} ${beats === 1 ? 'tempo' : 'tempos'})`
@@ -860,6 +880,30 @@ export const CifraViewer: React.FC<CifraViewerProps> = ({
             )}
             <p className="text-xs text-slate-400 mt-2">Toque fora para fechar</p>
           </div>
+        </div>
+      )}
+
+      {/* Hover Chord Diagram Popover */}
+      {hoveredChord && !selectedChord && (
+        <div
+          style={{
+            left: `${hoveredChord.x}px`,
+            top: `${hoveredChord.y}px`,
+            transform: hoveredChord.placeBelow
+              ? 'translate(-50%, 0)'
+              : 'translate(-50%, -100%)',
+          }}
+          className={`no-print fixed z-40 pointer-events-none rounded-2xl border p-2.5 shadow-2xl backdrop-blur-md ${
+            isDark
+              ? 'bg-zinc-950/95 border-purple-500/40'
+              : 'bg-white/95 border-purple-200'
+          }`}
+        >
+          {isKeyboard ? (
+            <PianoChordSVG chordName={hoveredChord.name} isDark={isDark} size="md" />
+          ) : (
+            <ChordDiagramSVG chordName={hoveredChord.name} isDark={isDark} size="md" />
+          )}
         </div>
       )}
     </div>
