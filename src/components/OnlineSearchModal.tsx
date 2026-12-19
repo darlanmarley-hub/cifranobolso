@@ -11,6 +11,7 @@ import {
   Star,
 } from 'lucide-react';
 import { detectKeyFromContent } from '../utils/chords';
+import { estimateRhythmMetadata } from '../utils/rhythmEstimator';
 
 interface SearchResult {
   title: string;
@@ -26,6 +27,8 @@ export interface ImportedSongPayload {
   artist: string;
   originalKey: string;
   capo: number;
+  bpm: number;
+  timeSignature: string;
   content: string;
   notes: string;
   tags: string[];
@@ -122,6 +125,7 @@ export const OnlineSearchModal: React.FC<OnlineSearchModalProps> = ({
         artist?: string;
         originalKey?: string;
         capo?: number;
+        genre?: string;
         content?: string;
         sourceUrl?: string;
         error?: string;
@@ -132,15 +136,24 @@ export const OnlineSearchModal: React.FC<OnlineSearchModalProps> = ({
       }
 
       const detectedKey = data.originalKey || detectKeyFromContent(data.content);
+      const rhythm = estimateRhythmMetadata(
+        data.content,
+        data.genre,
+        data.title,
+        data.artist
+      );
+      const tags = data.genre ? ['Importada', data.genre] : ['Importada'];
 
       onImportSong({
         title: data.title || 'Cifra Importada',
         artist: data.artist || 'Artista',
         originalKey: detectedKey,
         capo: data.capo || 0,
+        bpm: rhythm.bpm,
+        timeSignature: rhythm.timeSignature,
         content: data.content,
         notes: '',
-        tags: ['Importada'],
+        tags,
       });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erro ao importar cifra.');

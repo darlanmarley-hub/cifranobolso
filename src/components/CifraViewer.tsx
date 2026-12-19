@@ -28,6 +28,7 @@ import {
   transposeKey,
 } from '../utils/chords';
 import { useWakeLock } from '../hooks/useWakeLock';
+import { analyzeChordLineMeasures, estimateRhythmMetadata } from '../utils/rhythmEstimator';
 import { ChordDiagramSVG } from './ChordDiagramSVG';
 import { PianoChordSVG } from './PianoChordSVG';
 
@@ -61,6 +62,7 @@ export const CifraViewer: React.FC<CifraViewerProps> = ({
   const [selectedChord, setSelectedChord] = useState<string | null>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showTabsExpanded, setShowTabsExpanded] = useState(false);
+  const [showMeasures, setShowMeasures] = useState(true);
 
   const isDark = settings.theme === 'dark';
   const isKeyboard = settings.instrumentMode === 'keyboard';
@@ -78,6 +80,19 @@ export const CifraViewer: React.FC<CifraViewerProps> = ({
     () => splitCifraAndTabs(song.content),
     [song.content]
   );
+
+  const rhythmInfo = useMemo(() => {
+    const estimated = estimateRhythmMetadata(
+      mainContent,
+      song.tags.join(' '),
+      song.title,
+      song.artist
+    );
+    return {
+      timeSignature: song.timeSignature || estimated.timeSignature,
+      bpm: song.bpm && song.bpm !== 90 ? song.bpm : estimated.bpm,
+    };
+  }, [mainContent, song.tags, song.title, song.artist, song.timeSignature, song.bpm]);
 
   const parsedLines = useMemo(() => {
     const all = parseCifraContent(mainContent, song.transposeSteps, preferFlats);
@@ -511,6 +526,22 @@ export const CifraViewer: React.FC<CifraViewerProps> = ({
                 Tom: {currentKey}
                 {song.transposeSteps !== 0 && ` (Orig: ${song.originalKey})`}
               </span>
+              <button
+                type="button"
+                onClick={() => setShowMeasures((v) => !v)}
+                title="Mostrar/ocultar divisão estimada de compassos e tempos"
+                className={`no-print px-3 py-1 rounded-xl text-xs font-bold font-mono-cifra border transition cursor-pointer ${
+                  showMeasures
+                    ? isDark
+                      ? 'bg-purple-500/20 text-purple-300 border-purple-500/40'
+                      : 'bg-purple-100 text-purple-700 border-purple-300'
+                    : isDark
+                    ? 'bg-zinc-900 text-zinc-400 border-white/10'
+                    : 'bg-slate-100 text-slate-600 border-slate-200'
+                }`}
+              >
+                {rhythmInfo.timeSignature} • ~{rhythmInfo.bpm} BPM {showMeasures ? '• Compassos' : ''}
+              </button>
               {!isKeyboard && song.capo > 0 && (
                 <span
                   className={`px-3 py-1 rounded-xl text-xs font-semibold ${
@@ -598,6 +629,15 @@ export const CifraViewer: React.FC<CifraViewerProps> = ({
             if (line.type === 'chords') {
               if (!settings.showChords) return null;
               const followedByLyric = nextLine?.type === 'lyric';
+              const measureAnalysis = showMeasures
+                ? analyzeChordLineMeasures(
+                    line.raw,
+                    followedByLyric ? nextLine.raw : undefined,
+                    rhythmInfo.timeSignature
+                  )
+                : null;
+              let chordCounter = 0;
+
               return (
                 <div
                   key={idx}
@@ -605,24 +645,45 @@ export const CifraViewer: React.FC<CifraViewerProps> = ({
                     followedByLyric ? 'mb-0.5' : 'mb-2'
                   }`}
                 >
-                  {line.tokens?.map((tok, tIdx) =>
-                    tok.isChord && tok.chordName ? (
-                      <button
-                        key={tIdx}
-                        type="button"
-                        onClick={() => setSelectedChord(tok.chordName!)}
-                        className={`hover:underline cursor-pointer rounded px-0.5 -mx-0.5 transition ${
-                          isDark
-                            ? 'text-purple-400 hover:bg-purple-500/15'
-                            : 'text-purple-700 hover:bg-purple-50'
-                        }`}
-                      >
-                        {tok.text}
-                      </button>
-                    ) : (
-                      <span key={tIdx}>{tok.text}</span>
-                    )
+                  {showMeasures && !followedByLyric && (
+                    <span className="text-purple-500/70 mr-1.5 font-normal">|</span>
                   )}
+                  {line.tokens?.map((tok, tIdx) => {
+                    if (tok.isChord && tok.chordName) {
+                      const cIdx = chordCounter++;
+                      const beats = measureAnalysis?.chordBeats[cIdx];
+                      const barAfter = measureAnalysis?.barAfterChord[cIdx];
+                      return (
+                        <React.Fragment key={tIdx}>
+                          <button
+                            type="button"
+                            onClick={() => setSelectedChord(tok.chordName!)}
+                            title={
+                              beats
+                                ? `${tok.chordName} (~${beats} ${beats === 1 ? 'tempo' : 'tempos'})`
+                                : tok.chordName
+                            }
+                            className={`hover:underline cursor-pointer rounded px-0.5 -mx-0.5 transition ${
+                              isDark
+                                ? 'text-purple-400 hover:bg-purple-500/15'
+                                : 'text-purple-700 hover:bg-purple-50'
+                            }`}
+                          >
+                            {tok.text}
+                            {beats !== undefined && (
+                              <sup className="text-[9px] font-sans font-semibold opacity-65 ml-0.5">
+                                {beats}t
+                              </sup>
+                            )}
+                          </button>
+                          {showMeasures && !followedByLyric && barAfter && (
+                            <span className="text-purple-500/70 mx-1.5 font-normal">|</span>
+                          )}
+                        </React.Fragment>
+                      );
+                    }
+                    return <span key={tIdx}>{tok.text}</span>;
+                  })}
                 </div>
               );
             }
