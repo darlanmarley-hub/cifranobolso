@@ -645,8 +645,8 @@ export const CifraViewer: React.FC<CifraViewerProps> = ({
                     followedByLyric ? 'mb-0.5' : 'mb-2'
                   }`}
                 >
-                  {showMeasures && !followedByLyric && (
-                    <span className="text-purple-500/70 mr-1.5 font-normal">|</span>
+                  {showMeasures && (
+                    <span className="text-purple-500/75 mr-1 font-normal">|</span>
                   )}
                   {line.tokens?.map((tok, tIdx) => {
                     if (tok.isChord && tok.chordName) {
@@ -676,8 +676,14 @@ export const CifraViewer: React.FC<CifraViewerProps> = ({
                               </sup>
                             )}
                           </button>
-                          {showMeasures && !followedByLyric && barAfter && (
-                            <span className="text-purple-500/70 mx-1.5 font-normal">|</span>
+                          {showMeasures && barAfter && (
+                            <span
+                              className={`text-purple-500/75 font-normal ${
+                                followedByLyric ? 'mx-1' : 'mx-1.5'
+                              }`}
+                            >
+                              |
+                            </span>
                           )}
                         </React.Fragment>
                       );
