@@ -1,5 +1,13 @@
-const CACHE_NAME = 'cifra-no-bolso-v3';
-const APP_SHELL = ['/', '/index.html', '/manifest.json', '/favicon.svg', '/pwa-icon.svg'];
+const CACHE_NAME = 'cifra-no-bolso-v4';
+const APP_SHELL = [
+  '/',
+  '/index.html',
+  '/manifest.json',
+  '/favicon.svg',
+  '/pwa-192x192.png',
+  '/pwa-512x512.png',
+  '/apple-touch-icon.png',
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
