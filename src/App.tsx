@@ -486,6 +486,7 @@ export function App() {
     >
       {/* Top Navbar */}
       <header
+        style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
         className={`no-print border-b sticky top-0 z-30 backdrop-blur-xl ${
           isDark
             ? 'bg-slate-950/75 border-white/10'
@@ -775,7 +776,8 @@ export function App() {
       {/* Mobile Bottom Navigation */}
       {(activeView === 'library' || activeView === 'setlists' || activeView === 'profile') && (
         <nav
-          className={`no-print sm:hidden fixed bottom-0 inset-x-0 z-30 border-t backdrop-blur-xl flex items-center justify-around py-2 ${
+          style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 0.5rem)' }}
+          className={`no-print sm:hidden fixed bottom-0 inset-x-0 z-30 border-t backdrop-blur-xl flex items-center justify-around pt-2 ${
             isDark
               ? 'bg-slate-950/90 border-white/10'
               : 'bg-white/90 border-slate-200'
