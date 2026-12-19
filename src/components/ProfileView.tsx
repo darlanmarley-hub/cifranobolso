@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useRef } from 'react';
 import {
   Camera,
   CheckCircle2,
@@ -6,11 +6,9 @@ import {
   ListMusic,
   Mail,
   Music2,
-  Save,
   User,
   Wifi,
   WifiOff,
-  Edit3,
 } from 'lucide-react';
 import type { UserProfile } from '../types/cifra';
 
@@ -35,11 +33,6 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   totalSetlists,
   onUpdateProfile,
 }) => {
-  const [isEditing, setIsEditing] = useState(false);
-  const [name, setName] = useState(profile.name);
-  const [email, setEmail] = useState(profile.email);
-  const [instrument, setInstrument] = useState(profile.instrument);
-  const [savedToast, setSavedToast] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -54,19 +47,6 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
     };
     reader.readAsDataURL(file);
     e.target.value = '';
-  };
-
-  const handleSave = (e: React.FormEvent) => {
-    e.preventDefault();
-    onUpdateProfile({
-      ...profile,
-      name: name.trim() || 'Músico',
-      email: email.trim() || 'usuario@cifranobolso.app',
-      instrument: instrument.trim() || 'Violão & Sopro',
-    });
-    setIsEditing(false);
-    setSavedToast(true);
-    setTimeout(() => setSavedToast(false), 2000);
   };
 
   return (
@@ -165,19 +145,6 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             <div className="mt-4 flex items-center justify-center sm:justify-start gap-2 flex-wrap">
               <button
                 type="button"
-                onClick={() => setIsEditing((v) => !v)}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer ${
-                  isDark
-                    ? 'border-purple-500/30 bg-purple-500/10 hover:bg-purple-500/20 text-white'
-                    : 'border-purple-200 bg-white hover:bg-purple-50 text-zinc-800'
-                }`}
-              >
-                <Edit3 className="w-3.5 h-3.5 text-purple-400" />
-                {isEditing ? 'Cancelar' : 'Editar Perfil'}
-              </button>
-
-              <button
-                type="button"
                 onClick={() => fileInputRef.current?.click()}
                 className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer ${
                   isDark
@@ -188,78 +155,9 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 <Camera className="w-3.5 h-3.5" />
                 Trocar Foto
               </button>
-
-              {savedToast && (
-                <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-400">
-                  <CheckCircle2 className="w-3.5 h-3.5" />
-                  Perfil salvo!
-                </span>
-              )}
             </div>
           </div>
         </div>
-
-        {/* Edit Profile Form */}
-        {isEditing && (
-          <form
-            onSubmit={handleSave}
-            className="mt-6 pt-6 border-t border-white/10 grid grid-cols-1 sm:grid-cols-3 gap-3"
-          >
-            <div>
-              <label className="block text-xs font-semibold mb-1 text-zinc-400">Nome</label>
-              <input
-                type="text"
-                required
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                className={`w-full px-3 py-2 rounded-xl border text-sm outline-none ${
-                  isDark
-                    ? 'bg-zinc-900 border-white/10 text-white focus:border-purple-500'
-                    : 'bg-white border-zinc-200 text-zinc-900 focus:border-purple-500'
-                }`}
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold mb-1 text-zinc-400">E-mail</label>
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className={`w-full px-3 py-2 rounded-xl border text-sm outline-none ${
-                  isDark
-                    ? 'bg-zinc-900 border-white/10 text-white focus:border-purple-500'
-                    : 'bg-white border-zinc-200 text-zinc-900 focus:border-purple-500'
-                }`}
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold mb-1 text-zinc-400">
-                Instrumento Principal
-              </label>
-              <input
-                type="text"
-                value={instrument}
-                onChange={(e) => setInstrument(e.target.value)}
-                placeholder="Ex: Violão, Sax, Flauta"
-                className={`w-full px-3 py-2 rounded-xl border text-sm outline-none ${
-                  isDark
-                    ? 'bg-zinc-900 border-white/10 text-white focus:border-purple-500'
-                    : 'bg-white border-zinc-200 text-zinc-900 focus:border-purple-500'
-                }`}
-              />
-            </div>
-            <div className="sm:col-span-3 flex justify-end">
-              <button
-                type="submit"
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-500 hover:to-violet-500 text-white text-xs font-semibold shadow-sm cursor-pointer"
-              >
-                <Save className="w-3.5 h-3.5" />
-                Salvar Alterações
-              </button>
-            </div>
-          </form>
-        )}
       </div>
 
       {/* Stats Grid */}
