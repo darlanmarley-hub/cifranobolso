@@ -693,4 +693,15 @@ export const APOSTILA_SECTIONS: ApostilaSection[] = [
       { name: 'C#dim7', frets: [9, 'x', 8, 9, 8, 'x'], fingers: [3, 0, 1, 4, 2, 0], baseFret: 8 },
     ],
   },
+  {
+    id: 'apostila-moveis-b7m9',
+    label: 'Acordes móveis (formato de B7M(9))',
+    description: 'Acordes móveis de 4 cordas sem pestana usando o formato de B7M(9)',
+    chords: [
+      { name: 'B7M(9)', frets: ['x', 2, 1, 3, 2, 'x'], fingers: [0, 2, 1, 4, 3, 0], baseFret: 1 },
+      { name: 'C7M(9)', frets: ['x', 3, 2, 4, 3, 'x'], fingers: [0, 2, 1, 4, 3, 0], baseFret: 2 },
+      { name: 'C#7M(9)', frets: ['x', 4, 3, 5, 4, 'x'], fingers: [0, 2, 1, 4, 3, 0], baseFret: 3 },
+      { name: 'D7M(9)', frets: ['x', 5, 4, 6, 5, 'x'], fingers: [0, 2, 1, 4, 3, 0], baseFret: 4 },
+    ],
+  },
 ];

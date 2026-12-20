@@ -145,7 +145,8 @@ export type ChordCategoryId =
   | 'apostila-moveis-c7'
   | 'apostila-moveis-dim7'
   | 'apostila-moveis-b9'
-  | 'apostila-moveis-fsharpdim7';
+  | 'apostila-moveis-fsharpdim7'
+  | 'apostila-moveis-b7m9';
 
 export const CHORD_CATEGORIES: Array<{
   id: ChordCategoryId;
@@ -291,6 +292,11 @@ export const CHORD_CATEGORIES: Array<{
     id: 'apostila-moveis-fsharpdim7',
     label: 'Acordes móveis (formato de F#dim7)',
     description: 'Acordes diminutos com sétima usando o formato de F#dim7',
+  },
+  {
+    id: 'apostila-moveis-b7m9',
+    label: 'Acordes móveis (formato de B7M(9))',
+    description: 'Acordes móveis de 4 cordas sem pestana usando o formato de B7M(9)',
   },
 ];
 
