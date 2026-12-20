@@ -10,6 +10,22 @@ export interface AudioCifraResult {
   durationSec: number;
 }
 
+export interface SyncChordEvent {
+  id: string;
+  timeSec: number;
+  durationSec: number;
+  chord: string;
+}
+
+export interface AudioTimelineResult {
+  title: string;
+  artist: string;
+  originalKey: string;
+  bpm: number;
+  durationSec: number;
+  events: SyncChordEvent[];
+}
+
 const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 
 function goertzelPower(samples: Float32Array, sampleRate: number, targetFreq: number): number {
@@ -220,5 +236,127 @@ export async function transcribeAudioToChords(file: File): Promise<AudioCifraRes
     content,
     melody,
     durationSec: Math.round(audioBuffer.duration),
+  };
+}
+
+/**
+ * Analyzes an entire audio file (up to 8 minutes) and returns a timestamped
+ * chord timeline suitable for the synchronized player.
+ */
+export async function analyzeAudioTimeline(file: File): Promise<AudioTimelineResult> {
+  await new Promise((resolve) => setTimeout(resolve, 20));
+
+  const arrayBuffer = await file.arrayBuffer();
+  const AudioCtx =
+    window.AudioContext ||
+    (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+  const ctx = new AudioCtx();
+
+  let audioBuffer: AudioBuffer;
+  try {
+    audioBuffer = await Promise.race([
+      ctx.decodeAudioData(arrayBuffer.slice(0)),
+      new Promise<never>((_, reject) =>
+        setTimeout(
+          () => reject(new Error('Tempo limite ao decodificar este áudio. Tente um MP3 menor ou WAV.')),
+          15000
+        )
+      ),
+    ]);
+  } catch (err) {
+    throw err instanceof Error
+      ? err
+      : new Error(
+          `Não foi possível decodificar "${file.name}". Verifique se é um MP3, WAV, M4A ou OGG válido.`
+        );
+  } finally {
+    ctx.close().catch(() => {});
+  }
+
+  const origRate = audioBuffer.sampleRate;
+  const maxOrigSamples = Math.min(audioBuffer.length, origRate * 480); // Up to 8 min
+  const step = Math.max(1, Math.floor(origRate / 4000));
+  const dsRate = origRate / step;
+  const dsLen = Math.floor(maxOrigSamples / step);
+  const mono = new Float32Array(dsLen);
+
+  const numChannels = audioBuffer.numberOfChannels;
+  for (let ch = 0; ch < numChannels; ch++) {
+    const chData = audioBuffer.getChannelData(ch);
+    for (let i = 0; i < dsLen; i++) {
+      mono[i] += chData[i * step] / numChannels;
+    }
+  }
+
+  const bpm = estimateBpm(mono.subarray(0, Math.min(dsLen, Math.floor(dsRate * 45))), dsRate);
+  // Step every 2 beats (half-measure in 4/4) for responsive chord changes
+  const stepSec = (60 / bpm) * 2;
+  const stepSamples = Math.max(1, Math.floor(stepSec * dsRate));
+  const totalSteps = Math.max(1, Math.floor(dsLen / stepSamples));
+
+  const rawEvents: SyncChordEvent[] = [];
+  const chordFreq: Record<string, number> = {};
+
+  for (let idx = 0; idx < totalSteps; idx++) {
+    if (idx % 12 === 0) {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    }
+    const start = idx * stepSamples;
+    const end = Math.min(dsLen, start + stepSamples);
+    const slice = mono.subarray(start, end);
+
+    // Check RMS energy to avoid detecting random chords in silence
+    let rmsSum = 0;
+    for (let i = 0; i < slice.length; i++) rmsSum += slice[i] * slice[i];
+    const rms = Math.sqrt(rmsSum / Math.max(1, slice.length));
+
+    const chroma = computeHarmonicChroma(slice, dsRate);
+    const chord = rms < 0.008 && rawEvents.length > 0
+      ? rawEvents[rawEvents.length - 1].chord
+      : matchChordFromChroma(chroma);
+
+    chordFreq[chord] = (chordFreq[chord] || 0) + 1;
+
+    const timeSec = Number((idx * stepSec).toFixed(2));
+    // Merge consecutive identical chords into a single sustained block
+    if (rawEvents.length > 0 && rawEvents[rawEvents.length - 1].chord === chord) {
+      rawEvents[rawEvents.length - 1].durationSec = Number(
+        (rawEvents[rawEvents.length - 1].durationSec + stepSec).toFixed(2)
+      );
+    } else {
+      rawEvents.push({
+        id: `ev-${idx}-${Math.random().toString(36).slice(2, 6)}`,
+        timeSec,
+        durationSec: Number(stepSec.toFixed(2)),
+        chord,
+      });
+    }
+  }
+
+  let originalKey = rawEvents[0]?.chord || 'C';
+  let maxCount = 0;
+  for (const [ch, count] of Object.entries(chordFreq)) {
+    if (count > maxCount) {
+      maxCount = count;
+      originalKey = ch;
+    }
+  }
+
+  const baseName = file.name.replace(/\.[^.]+$/, '').replace(/_/g, ' ').trim();
+  let artist = 'Áudio Local';
+  let title = baseName || 'Nova Sessão';
+  if (baseName.includes(' - ')) {
+    const parts = baseName.split(' - ');
+    artist = parts[0].trim();
+    title = parts.slice(1).join(' - ').trim();
+  }
+
+  return {
+    title,
+    artist,
+    originalKey,
+    bpm,
+    durationSec: Math.round(audioBuffer.duration),
+    events: rawEvents,
   };
 }
