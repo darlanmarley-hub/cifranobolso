@@ -117,6 +117,37 @@ const ENHARMONIC_ALIASES: Record<string, string> = {
   'A#m': 'Bbm',
 };
 
+export type ChordCategoryId =
+  | 'all'
+  | 'triads'
+  | 'sevenths'
+  | 'extensions'
+  | 'diminished'
+  | 'slash';
+
+export const CHORD_CATEGORIES: Array<{
+  id: ChordCategoryId;
+  label: string;
+  description: string;
+}> = [
+  { id: 'all', label: 'Todos os Acordes', description: 'Lista completa do dicionário' },
+  { id: 'triads', label: 'Maiores e Menores', description: 'Tríades naturais, sustenidos e bemóis' },
+  { id: 'sevenths', label: 'Com Sétima (7 / 7M / m7)', description: 'Sétima dominante, maior e menor' },
+  { id: 'extensions', label: '9ª, 4ª, 6ª e Tensões', description: 'add9, 9, sus4, 6, 11, 13' },
+  { id: 'diminished', label: 'Diminutos e Meio-Dim.', description: 'Acordes º, dim e m7(b5)' },
+  { id: 'slash', label: 'Com Baixo Invertido (/)', description: 'Inversões e baixos alternativos' },
+];
+
+export function matchesChordCategory(chordName: string, category: ChordCategoryId): boolean {
+  if (category === 'all') return true;
+  if (category === 'slash') return chordName.includes('/');
+  if (category === 'diminished') return /(?:º|°|dim|m7\(b5\)|ø)/i.test(chordName);
+  if (category === 'extensions') return /(?:add9|sus|9|11|13|6|4)/i.test(chordName);
+  if (category === 'sevenths') return /(?:7M|maj7|m7|7)/i.test(chordName);
+  if (category === 'triads') return /^[A-G][#b]?m?$/.test(chordName);
+  return true;
+}
+
 export function getAllDictionaryChordNames(): string[] {
   return Object.keys(CHORD_DICTIONARY);
 }

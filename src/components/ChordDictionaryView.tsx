@@ -1,12 +1,19 @@
 import React, { useMemo, useState } from 'react';
 import { BookOpen, Guitar, Piano, Search, X } from 'lucide-react';
-import { getAllDictionaryChordNames } from '../utils/chordDiagrams';
+import {
+  CHORD_CATEGORIES,
+  getAllDictionaryChordNames,
+  matchesChordCategory,
+  type ChordCategoryId,
+} from '../utils/chordDiagrams';
 import { ChordDiagramSVG } from './ChordDiagramSVG';
 import { PianoChordSVG } from './PianoChordSVG';
 
 interface ChordDictionaryViewProps {
   isDark: boolean;
   defaultKeyboard?: boolean;
+  selectedCategory: ChordCategoryId;
+  onSelectCategory: (category: ChordCategoryId) => void;
 }
 
 const ROOT_FILTERS = [
@@ -28,6 +35,8 @@ const ROOT_FILTERS = [
 export const ChordDictionaryView: React.FC<ChordDictionaryViewProps> = ({
   isDark,
   defaultKeyboard = false,
+  selectedCategory,
+  onSelectCategory,
 }) => {
   const [query, setQuery] = useState('');
   const [selectedRoot, setSelectedRoot] = useState('Todos');
@@ -40,6 +49,7 @@ export const ChordDictionaryView: React.FC<ChordDictionaryViewProps> = ({
     const q = query.trim().toLowerCase();
     const rootRule = ROOT_FILTERS.find((r) => r.label === selectedRoot);
     const list = allChords.filter((chord) => {
+      if (!matchesChordCategory(chord, selectedCategory)) return false;
       if (rootRule && !rootRule.match(chord)) return false;
       if (q && !chord.toLowerCase().includes(q)) return false;
       return true;
@@ -53,7 +63,7 @@ export const ChordDictionaryView: React.FC<ChordDictionaryViewProps> = ({
     }
 
     return list;
-  }, [allChords, query, selectedRoot]);
+  }, [allChords, query, selectedRoot, selectedCategory]);
 
   return (
     <div className="space-y-6 pb-20">
@@ -106,6 +116,29 @@ export const ChordDictionaryView: React.FC<ChordDictionaryViewProps> = ({
             Teclado
           </button>
         </div>
+      </div>
+
+      {/* Category Submenu Pills */}
+      <div className="flex flex-wrap items-center gap-2">
+        {CHORD_CATEGORIES.map((cat) => {
+          const active = selectedCategory === cat.id;
+          return (
+            <button
+              key={cat.id}
+              type="button"
+              onClick={() => onSelectCategory(cat.id)}
+              className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer ${
+                active
+                  ? 'bg-gradient-to-r from-purple-600 to-violet-600 text-white shadow-sm'
+                  : isDark
+                  ? 'bg-zinc-900 border border-white/10 text-zinc-200 hover:bg-zinc-800'
+                  : 'bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-100 shadow-xs'
+              }`}
+            >
+              {cat.label}
+            </button>
+          );
+        })}
       </div>
 
       {/* Search + Root Filter Pills */}

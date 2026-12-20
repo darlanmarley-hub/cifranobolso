@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Music2,
   ListMusic,
@@ -10,6 +10,7 @@ import {
   User,
   CloudDownload,
   BookOpen,
+  ChevronDown,
 } from 'lucide-react';
 import type { ActiveView, AppSettings, Folder, Setlist, Song, UserProfile } from './types/cifra';
 import { SAMPLE_SETLISTS, SAMPLE_SONGS } from './data/sampleSongs';
@@ -29,6 +30,7 @@ import { SettingsBackupModal } from './components/SettingsBackupModal';
 import { OnlineSearchModal, type ImportedSongPayload } from './components/OnlineSearchModal';
 import { ProfileView } from './components/ProfileView';
 import { ChordDictionaryView } from './components/ChordDictionaryView';
+import { CHORD_CATEGORIES, type ChordCategoryId } from './utils/chordDiagrams';
 
 const STORAGE_SONGS = 'cifra_no_bolso_songs_v1';
 const STORAGE_SETLISTS = 'cifra_no_bolso_setlists_v1';
@@ -115,11 +117,38 @@ export function App() {
   const [viewerInitialTab, setViewerInitialTab] = useState<'cifra' | 'partitura'>('cifra');
   const [showSettingsModal, setShowSettingsModal] = useState(false);
   const [showOnlineSearch, setShowOnlineSearch] = useState(false);
+  const [dictionaryCategory, setDictionaryCategory] = useState<ChordCategoryId>('all');
+  const [showDictionaryMenu, setShowDictionaryMenu] = useState(false);
+  const [showMobileDictionaryMenu, setShowMobileDictionaryMenu] = useState(false);
+  const desktopDictMenuRef = useRef<HTMLDivElement | null>(null);
+  const mobileDictMenuRef = useRef<HTMLDivElement | null>(null);
   const [isOnline, setIsOnline] = useState(() =>
     typeof navigator !== 'undefined' ? navigator.onLine : true
   );
 
   const isDark = settings.theme === 'dark';
+
+  useEffect(() => {
+    if (!showDictionaryMenu && !showMobileDictionaryMenu) return;
+    const handleClickOutside = (e: PointerEvent) => {
+      if (
+        showDictionaryMenu &&
+        desktopDictMenuRef.current &&
+        !desktopDictMenuRef.current.contains(e.target as Node)
+      ) {
+        setShowDictionaryMenu(false);
+      }
+      if (
+        showMobileDictionaryMenu &&
+        mobileDictMenuRef.current &&
+        !mobileDictMenuRef.current.contains(e.target as Node)
+      ) {
+        setShowMobileDictionaryMenu(false);
+      }
+    };
+    document.addEventListener('pointerdown', handleClickOutside);
+    return () => document.removeEventListener('pointerdown', handleClickOutside);
+  }, [showDictionaryMenu, showMobileDictionaryMenu]);
 
   useEffect(() => {
     const handleOnline = () => setIsOnline(true);
@@ -557,22 +586,64 @@ export function App() {
               Repertórios
             </button>
 
-            <button
-              onClick={() => {
-                setActiveSetlistId(null);
-                setActiveView('dictionary');
-              }}
-              className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-xl text-sm font-semibold transition cursor-pointer ${
-                activeView === 'dictionary'
-                  ? 'bg-gradient-to-r from-purple-600 to-violet-600 text-white shadow-sm shadow-purple-500/30'
-                  : isDark
-                  ? 'text-zinc-300 hover:text-white'
-                  : 'text-zinc-600 hover:text-zinc-950'
-              }`}
-            >
-              <BookOpen className="w-4 h-4" />
-              Dicionário de Acordes
-            </button>
+            <div ref={desktopDictMenuRef} className="relative">
+              <button
+                onClick={() => setShowDictionaryMenu((v) => !v)}
+                className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-xl text-sm font-semibold transition cursor-pointer ${
+                  activeView === 'dictionary' || showDictionaryMenu
+                    ? 'bg-gradient-to-r from-purple-600 to-violet-600 text-white shadow-sm shadow-purple-500/30'
+                    : isDark
+                    ? 'text-zinc-300 hover:text-white'
+                    : 'text-zinc-600 hover:text-zinc-950'
+                }`}
+              >
+                <BookOpen className="w-4 h-4" />
+                Dicionário de Acordes
+                <ChevronDown
+                  className={`w-3.5 h-3.5 transition ${showDictionaryMenu ? 'rotate-180' : ''}`}
+                />
+              </button>
+
+              {showDictionaryMenu && (
+                <div
+                  className={`absolute left-0 mt-2 w-72 rounded-2xl border p-2 z-50 shadow-2xl space-y-1 ${
+                    isDark ? 'bg-zinc-950 border-purple-500/30' : 'bg-white border-zinc-200'
+                  }`}
+                >
+                  {CHORD_CATEGORIES.map((cat) => {
+                    const isSelected = activeView === 'dictionary' && dictionaryCategory === cat.id;
+                    return (
+                      <button
+                        key={cat.id}
+                        type="button"
+                        onClick={() => {
+                          setActiveSetlistId(null);
+                          setDictionaryCategory(cat.id);
+                          setActiveView('dictionary');
+                          setShowDictionaryMenu(false);
+                        }}
+                        className={`w-full text-left px-3 py-2 rounded-xl transition cursor-pointer ${
+                          isSelected
+                            ? 'bg-purple-600 text-white'
+                            : isDark
+                            ? 'hover:bg-zinc-900 text-zinc-200'
+                            : 'hover:bg-purple-50 text-zinc-800'
+                        }`}
+                      >
+                        <p className="text-xs font-bold">{cat.label}</p>
+                        <p
+                          className={`text-[11px] ${
+                            isSelected ? 'text-purple-100' : 'text-zinc-400'
+                          }`}
+                        >
+                          {cat.description}
+                        </p>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
 
             <button
               onClick={() => {
@@ -782,6 +853,8 @@ export function App() {
           <ChordDictionaryView
             isDark={isDark}
             defaultKeyboard={settings.instrumentMode === 'keyboard'}
+            selectedCategory={dictionaryCategory}
+            onSelectCategory={setDictionaryCategory}
           />
         )}
         {activeView === 'profile' && (
@@ -831,15 +904,62 @@ export function App() {
             Repertórios
           </button>
 
-          <button
-            onClick={() => setActiveView('dictionary')}
-            className={`flex flex-col items-center gap-0.5 px-3 py-1 text-xs font-semibold cursor-pointer ${
-              activeView === 'dictionary' ? 'text-purple-400' : 'text-zinc-500'
-            }`}
-          >
-            <BookOpen className="w-5 h-5" />
-            Dicionário
-          </button>
+          <div ref={mobileDictMenuRef} className="relative">
+            <button
+              onClick={() => setShowMobileDictionaryMenu((v) => !v)}
+              className={`flex flex-col items-center gap-0.5 px-3 py-1 text-xs font-semibold cursor-pointer ${
+                activeView === 'dictionary' || showMobileDictionaryMenu
+                  ? 'text-purple-400'
+                  : 'text-zinc-500'
+              }`}
+            >
+              <BookOpen className="w-5 h-5" />
+              Dicionário
+            </button>
+
+            {showMobileDictionaryMenu && (
+              <div
+                className={`absolute bottom-full mb-3 left-1/2 -translate-x-1/2 w-64 rounded-2xl border p-2 z-50 shadow-2xl space-y-1 ${
+                  isDark ? 'bg-zinc-950 border-purple-500/30' : 'bg-white border-zinc-200'
+                }`}
+              >
+                <p className="px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-purple-400">
+                  Dicionário de Acordes
+                </p>
+                {CHORD_CATEGORIES.map((cat) => {
+                  const isSelected = activeView === 'dictionary' && dictionaryCategory === cat.id;
+                  return (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onClick={() => {
+                        setActiveSetlistId(null);
+                        setDictionaryCategory(cat.id);
+                        setActiveView('dictionary');
+                        setShowMobileDictionaryMenu(false);
+                      }}
+                      className={`w-full text-left px-3 py-2 rounded-xl transition cursor-pointer ${
+                        isSelected
+                          ? 'bg-purple-600 text-white'
+                          : isDark
+                          ? 'hover:bg-zinc-900 text-zinc-200'
+                          : 'hover:bg-purple-50 text-zinc-800'
+                      }`}
+                    >
+                      <p className="text-xs font-bold">{cat.label}</p>
+                      <p
+                        className={`text-[11px] ${
+                          isSelected ? 'text-purple-100' : 'text-zinc-400'
+                        }`}
+                      >
+                        {cat.description}
+                      </p>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
 
           <button
             onClick={() => setActiveView('profile')}
