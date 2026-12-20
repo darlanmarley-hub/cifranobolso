@@ -159,7 +159,8 @@ export type ChordCategoryId =
   | 'apostila-formatos-a'
   | 'apostila-formatos-b'
   | 'apostila-formatos-cm'
-  | 'apostila-formatos-dm';
+  | 'apostila-formatos-dm'
+  | 'apostila-formatos-em';
 
 export const CHORD_CATEGORIES: Array<{
   id: ChordCategoryId;
@@ -375,6 +376,11 @@ export const CHORD_CATEGORIES: Array<{
     id: 'apostila-formatos-dm',
     label: 'Formatos do acorde Dm (ré menor)',
     description: 'Diferentes formas e posições para montar o acorde Dm',
+  },
+  {
+    id: 'apostila-formatos-em',
+    label: 'Formatos do acorde Em (mi menor)',
+    description: 'Diferentes formas e posições para montar o acorde Em',
   },
 ];
 
