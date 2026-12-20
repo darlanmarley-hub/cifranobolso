@@ -162,7 +162,8 @@ export type ChordCategoryId =
   | 'apostila-formatos-dm'
   | 'apostila-formatos-em'
   | 'apostila-formatos-fm'
-  | 'apostila-formatos-gm';
+  | 'apostila-formatos-gm'
+  | 'apostila-formatos-am';
 
 export const CHORD_CATEGORIES: Array<{
   id: ChordCategoryId;
@@ -393,6 +394,11 @@ export const CHORD_CATEGORIES: Array<{
     id: 'apostila-formatos-gm',
     label: 'Formatos do acorde Gm (sol menor)',
     description: 'Diferentes formas e posições para montar o acorde Gm',
+  },
+  {
+    id: 'apostila-formatos-am',
+    label: 'Formatos do acorde Am (lá menor)',
+    description: 'Diferentes formas e posições para montar o acorde Am',
   },
 ];
 
