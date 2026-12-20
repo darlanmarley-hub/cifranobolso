@@ -138,7 +138,9 @@ export type ChordCategoryId =
   | 'apostila-2-8'
   | 'apostila-2-9'
   | 'apostila-2-10'
-  | 'apostila-2-11';
+  | 'apostila-2-11'
+  | 'apostila-2-12'
+  | 'apostila-2-13';
 
 export const CHORD_CATEGORIES: Array<{
   id: ChordCategoryId;
@@ -249,6 +251,16 @@ export const CHORD_CATEGORIES: Array<{
     id: 'apostila-2-11',
     label: 'Campo harmônico de Fm (fá menor)',
     description: 'Acordes do campo harmônico de Fm (graus 1 a 7)',
+  },
+  {
+    id: 'apostila-2-12',
+    label: 'Campo harmônico de Gm (sol menor)',
+    description: 'Acordes do campo harmônico de Gm (graus 1 a 7)',
+  },
+  {
+    id: 'apostila-2-13',
+    label: 'Campo harmônico de Am (lá menor)',
+    description: 'Acordes do campo harmônico de Am',
   },
 ];
 

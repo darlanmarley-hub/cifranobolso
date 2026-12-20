@@ -527,4 +527,29 @@ export const APOSTILA_SECTIONS: ApostilaSection[] = [
       { name: 'D#', frets: ['x', 6, 8, 8, 8, 'x'], fingers: [0, 1, 2, 3, 4, 0], baseFret: 6 },
     ],
   },
+  {
+    id: 'apostila-2-12',
+    label: 'Campo harmônico de Gm (sol menor)',
+    description: 'Acordes do campo harmônico de Gm (graus 1 a 7)',
+    chords: [
+      { name: 'Gm', frets: [3, 'x', 0, 3, 3, 3], fingers: [1, 0, 0, 2, 3, 4], baseFret: 1 },
+      { name: 'Adim', frets: [5, 'x', 'x', 5, 4, 5], fingers: [2, 0, 0, 3, 1, 4], baseFret: 3 },
+      { name: 'A#', frets: ['x', 1, 3, 3, 3, 'x'], fingers: [0, 1, 2, 3, 4, 0], baseFret: 1 },
+      { name: 'Cm', frets: ['x', 3, 5, 5, 4, 'x'], fingers: [0, 1, 3, 4, 2, 0], baseFret: 3 },
+      { name: 'Dm', frets: ['x', 'x', 0, 2, 3, 1], fingers: [0, 0, 0, 2, 3, 1], baseFret: 1 },
+      { name: 'D#', frets: ['x', 6, 8, 8, 8, 'x'], fingers: [0, 1, 2, 3, 4, 0], baseFret: 6 },
+      { name: 'F', frets: [1, 'x', 'x', 2, 1, 1], fingers: [1, 0, 0, 4, 2, 3], baseFret: 1 },
+    ],
+  },
+  {
+    id: 'apostila-2-13',
+    label: 'Campo harmônico de Am (lá menor)',
+    description: 'Acordes do campo harmônico de Am',
+    chords: [
+      { name: 'Am', frets: ['x', 0, 2, 'x', 1, 'x'], fingers: [0, 0, 2, 0, 1, 0], baseFret: 1 },
+      { name: 'Bdim', frets: ['x', 2, 3, 4, 3, 'x'], fingers: [0, 1, 2, 4, 3, 0], baseFret: 1 },
+      { name: 'C', frets: ['x', 3, 2, 0, 1, 0], fingers: [0, 3, 2, 0, 1, 0], baseFret: 1 },
+      { name: 'Dm', frets: ['x', 'x', 0, 2, 3, 1], fingers: [0, 0, 0, 2, 3, 1], baseFret: 1 },
+    ],
+  },
 ];
