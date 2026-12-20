@@ -48,8 +48,16 @@ function goertzelPower(samples: Float32Array, sampleRate: number, targetFreq: nu
 
 function computeHarmonicChroma(segment: Float32Array, sampleRate: number): number[] {
   const chroma = new Array<number>(12).fill(0);
-  const sliceLen = Math.min(segment.length, 2048);
-  const sub = segment.subarray(0, sliceLen);
+  // Skip initial 12% attack transient and analyze sustained chord body with Hann window
+  const skip = Math.min(Math.floor(segment.length * 0.12), Math.max(0, segment.length - 512));
+  const sliceLen = Math.min(segment.length - skip, 2048);
+  if (sliceLen < 64) return chroma;
+
+  const windowed = new Float32Array(sliceLen);
+  for (let i = 0; i < sliceLen; i++) {
+    const w = 0.5 * (1 - Math.cos((2 * Math.PI * i) / (sliceLen - 1)));
+    windowed[i] = segment[skip + i] * w;
+  }
 
   // Focus on octaves 2..4 (65 Hz - 523 Hz: bass & chord body)
   for (let pc = 0; pc < 12; pc++) {
@@ -58,7 +66,8 @@ function computeHarmonicChroma(segment: Float32Array, sampleRate: number): numbe
       const midi = (oct + 1) * 12 + pc;
       const freq = 440 * Math.pow(2, (midi - 69) / 12);
       if (freq < sampleRate * 0.45) {
-        energy += Math.sqrt(Math.max(0, goertzelPower(sub, sampleRate, freq)));
+        const octWeight = oct === 2 ? 1.25 : oct === 3 ? 1.15 : 0.9;
+        energy += octWeight * Math.sqrt(Math.max(0, goertzelPower(windowed, sampleRate, freq)));
       }
     }
     chroma[pc] = energy;
@@ -373,16 +382,16 @@ export async function analyzeAudioTimeline(file: File): Promise<AudioTimelineRes
     dsRate
   );
   const startSample = Math.min(dsLen - 1, Math.floor(firstBeatSec * dsRate));
-  // Step every 2 beats (half-measure in 4/4) aligned to firstBeatSec
-  const stepSec = (60 / bpm) * 2;
+  // Step every 1 beat aligned to firstBeatSec for tight beat-level chord transitions
+  const stepSec = 60 / bpm;
   const stepSamples = Math.max(1, Math.floor(stepSec * dsRate));
   const totalSteps = Math.max(1, Math.floor((dsLen - startSample) / stepSamples));
 
-  const rawEvents: SyncChordEvent[] = [];
+  const beatChords: string[] = [];
   const chordFreq: Record<string, number> = {};
 
   for (let idx = 0; idx < totalSteps; idx++) {
-    if (idx % 12 === 0) {
+    if (idx % 24 === 0) {
       await new Promise((resolve) => setTimeout(resolve, 0));
     }
     const start = startSample + idx * stepSamples;
@@ -395,14 +404,29 @@ export async function analyzeAudioTimeline(file: File): Promise<AudioTimelineRes
     const rms = Math.sqrt(rmsSum / Math.max(1, slice.length));
 
     const chroma = computeHarmonicChroma(slice, dsRate);
-    const chord = rms < 0.008 && rawEvents.length > 0
-      ? rawEvents[rawEvents.length - 1].chord
-      : matchChordFromChroma(chroma);
+    const chord =
+      rms < 0.008 && beatChords.length > 0
+        ? beatChords[beatChords.length - 1]
+        : matchChordFromChroma(chroma);
 
+    beatChords.push(chord);
+  }
+
+  // Smooth isolated 1-beat glitches while preserving real chord changes on beats
+  const smoothed = beatChords.map((c, idx) => {
+    if (idx > 0 && idx < beatChords.length - 1) {
+      if (beatChords[idx - 1] === beatChords[idx + 1] && c !== beatChords[idx - 1]) {
+        return beatChords[idx - 1];
+      }
+    }
+    return c;
+  });
+
+  const rawEvents: SyncChordEvent[] = [];
+  for (let idx = 0; idx < smoothed.length; idx++) {
+    const chord = smoothed[idx];
     chordFreq[chord] = (chordFreq[chord] || 0) + 1;
-
     const timeSec = Number((idx * stepSec).toFixed(2));
-    // Merge consecutive identical chords into a single sustained block
     if (rawEvents.length > 0 && rawEvents[rawEvents.length - 1].chord === chord) {
       rawEvents[rawEvents.length - 1].durationSec = Number(
         (rawEvents[rawEvents.length - 1].durationSec + stepSec).toFixed(2)

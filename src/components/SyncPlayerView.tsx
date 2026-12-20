@@ -260,6 +260,7 @@ export const SyncPlayerView: React.FC<SyncPlayerViewProps> = ({
   });
   const countInTimerRef = useRef<number | null>(null);
   const autoCountInTriggeredRef = useRef<string | null>(null);
+  const lastTimedChordsRef = useRef<Array<{ chord: string; beats: number }>>([]);
 
   useEffect(() => {
     return () => {
@@ -308,7 +309,22 @@ export const SyncPlayerView: React.FC<SyncPlayerViewProps> = ({
             if (cancelled) return;
             const dur = e.target.getDuration();
             if (dur && dur > 0) {
-              setSession((prev) => (prev ? { ...prev, durationSec: Math.round(dur) } : prev));
+              const roundedDur = Math.round(dur);
+              setSession((prev) => {
+                if (!prev) return prev;
+                const tc = lastTimedChordsRef.current;
+                let fittedBpm = prev.bpm;
+                if (tc.length >= 8) {
+                  const totalBeats = tc.reduce((s, item) => s + item.beats, 0);
+                  // Fit full cifra naturally to ~92% of video duration if BPM wasn't explicitly set
+                  const candidateBpm = (totalBeats * 60) / (roundedDur * 0.92);
+                  if (candidateBpm >= 68 && candidateBpm <= 160) {
+                    fittedBpm = Math.round(candidateBpm * 2) / 2;
+                  }
+                }
+                setEvents(buildEventsFromTimedChords(tc, fittedBpm, prev.beatsPerBar, roundedDur));
+                return { ...prev, durationSec: roundedDur, bpm: fittedBpm };
+              });
             }
             if (autoCountInTriggeredRef.current !== session.youtubeId) {
               autoCountInTriggeredRef.current = session.youtubeId!;
@@ -320,7 +336,17 @@ export const SyncPlayerView: React.FC<SyncPlayerViewProps> = ({
           onStateChange: (e) => {
             if (cancelled) return;
             const playingState = window.YT?.PlayerState?.PLAYING ?? 1;
-            setIsPlaying(e.data === playingState);
+            const playingNow = e.data === playingState;
+            setIsPlaying(playingNow);
+            const t = e.target.getCurrentTime();
+            if (typeof t === 'number' && !Number.isNaN(t)) {
+              syncClockRef.current = {
+                baseVideoTime: t,
+                basePerfMs: performance.now(),
+                lastYtSample: t,
+              };
+              setCurrentTime(t);
+            }
           },
         },
       });
@@ -355,14 +381,14 @@ export const SyncPlayerView: React.FC<SyncPlayerViewProps> = ({
     };
   }, [session?.mode, session?.youtubeId]);
 
-  // High-precision hybrid clock (interpolates between YouTube's ~250ms updates)
+  // High-precision 60fps hybrid clock (re-anchors within 35ms of YouTube audio clock)
   useEffect(() => {
     if (!session) return;
     let rafId = 0;
     let lastTick = 0;
 
     const tick = (now: number) => {
-      if (now - lastTick >= 24) {
+      if (now - lastTick >= 16) {
         lastTick = now;
         if (session.mode === 'youtube') {
           const player = ytPlayerRef.current;
@@ -378,10 +404,9 @@ export const SyncPlayerView: React.FC<SyncPlayerViewProps> = ({
               } else {
                 const predicted =
                   clock.baseVideoTime + ((now - clock.basePerfMs) / 1000) * playbackRate;
-                // Re-anchor whenever YouTube updates and drifts >140ms (seek/buffer)
                 if (
-                  Math.abs(ytTime - clock.lastYtSample) > 0.01 &&
-                  Math.abs(ytTime - predicted) > 0.14
+                  Math.abs(ytTime - clock.lastYtSample) > 0.005 &&
+                  Math.abs(ytTime - predicted) > 0.035
                 ) {
                   clock.baseVideoTime = ytTime;
                   clock.basePerfMs = now;
@@ -584,6 +609,7 @@ export const SyncPlayerView: React.FC<SyncPlayerViewProps> = ({
         }
       }
 
+      lastTimedChordsRef.current = timedChords;
       const initialEvents = buildEventsFromTimedChords(timedChords, detectedBpm, 4, 210);
       setSession({
         mode: 'youtube',
