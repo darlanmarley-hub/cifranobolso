@@ -154,7 +154,8 @@ export type ChordCategoryId =
   | 'apostila-formatos-c'
   | 'apostila-formatos-d'
   | 'apostila-formatos-e'
-  | 'apostila-formatos-f';
+  | 'apostila-formatos-f'
+  | 'apostila-formatos-g';
 
 export const CHORD_CATEGORIES: Array<{
   id: ChordCategoryId;
@@ -345,6 +346,11 @@ export const CHORD_CATEGORIES: Array<{
     id: 'apostila-formatos-f',
     label: 'Formatos do acorde F (fá maior)',
     description: 'Diferentes formas e posições para montar o acorde F',
+  },
+  {
+    id: 'apostila-formatos-g',
+    label: 'Formatos do acorde G (sol maior)',
+    description: 'Diferentes formas e posições para montar o acorde G',
   },
 ];
 
