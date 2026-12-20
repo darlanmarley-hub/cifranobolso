@@ -499,4 +499,18 @@ export const APOSTILA_SECTIONS: ApostilaSection[] = [
       { name: 'C', frets: ['x', 3, 2, 0, 1, 0], fingers: [0, 3, 2, 0, 1, 0], baseFret: 1 },
     ],
   },
+  {
+    id: 'apostila-2-10',
+    label: 'Campo harmônico de Em (mi menor)',
+    description: 'Acordes do campo harmônico de Em (graus 1 a 7)',
+    chords: [
+      { name: 'Em', frets: [0, 2, 2, 0, 0, 0], fingers: [0, 2, 3, 0, 0, 0], baseFret: 1 },
+      { name: 'F#dim', frets: [2, 'x', 'x', 2, 1, 2], fingers: [2, 0, 0, 3, 1, 4], baseFret: 1 },
+      { name: 'G', frets: [3, 2, 0, 0, 3, 3], fingers: [2, 1, 0, 0, 3, 4], baseFret: 1 },
+      { name: 'Am', frets: ['x', 0, 2, 2, 1, 0], fingers: [0, 0, 2, 3, 1, 0], baseFret: 1 },
+      { name: 'Bm', frets: ['x', 2, 4, 4, 3, 'x'], fingers: [0, 1, 3, 4, 2, 0], baseFret: 1 },
+      { name: 'C', frets: ['x', 3, 2, 0, 1, 0], fingers: [0, 3, 2, 0, 1, 0], baseFret: 1 },
+      { name: 'D', frets: ['x', 'x', 0, 2, 3, 2], fingers: [0, 0, 0, 1, 3, 2], baseFret: 1 },
+    ],
+  },
 ];
