@@ -142,7 +142,8 @@ export type ChordCategoryId =
   | 'apostila-2-12'
   | 'apostila-2-13'
   | 'apostila-2-14'
-  | 'apostila-moveis-c7';
+  | 'apostila-moveis-c7'
+  | 'apostila-moveis-dim7';
 
 export const CHORD_CATEGORIES: Array<{
   id: ChordCategoryId;
@@ -273,6 +274,11 @@ export const CHORD_CATEGORIES: Array<{
     id: 'apostila-moveis-c7',
     label: 'Acordes móveis (formato de C7)',
     description: 'Acordes móveis de 4 cordas sem pestana usando o formato de C7',
+  },
+  {
+    id: 'apostila-moveis-dim7',
+    label: 'Acordes móveis (formato de D#dim7)',
+    description: 'Acordes diminutos com sétima usando o formato de D#dim7',
   },
 ];
 

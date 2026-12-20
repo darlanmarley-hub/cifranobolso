@@ -648,4 +648,19 @@ export const APOSTILA_SECTIONS: ApostilaSection[] = [
       { name: 'G7', frets: ['x', 10, 9, 10, 8, 'x'], fingers: [0, 3, 2, 4, 1, 0], baseFret: 8 },
     ],
   },
+  {
+    id: 'apostila-moveis-dim7',
+    label: 'Acordes móveis (formato de D#dim7)',
+    description: 'Acordes diminutos com sétima de 4 cordas usando o formato de D#dim7',
+    chords: [
+      { name: 'D#dim7', frets: ['x', 'x', 1, 2, 1, 2], fingers: [0, 0, 1, 3, 2, 4], baseFret: 1 },
+      { name: 'Edim7', frets: ['x', 'x', 2, 3, 2, 3], fingers: [0, 0, 1, 3, 2, 4], baseFret: 2 },
+      { name: 'Fdim7', frets: ['x', 'x', 3, 4, 3, 4], fingers: [0, 0, 1, 3, 2, 4], baseFret: 3 },
+      { name: 'F#dim7', frets: ['x', 'x', 4, 5, 4, 5], fingers: [0, 0, 1, 3, 2, 4], baseFret: 4 },
+      { name: 'Gdim7', frets: ['x', 'x', 5, 6, 5, 6], fingers: [0, 0, 1, 3, 2, 4], baseFret: 5 },
+      { name: 'G#dim7', frets: ['x', 'x', 6, 7, 6, 7], fingers: [0, 0, 1, 3, 2, 4], baseFret: 6 },
+      { name: 'Adim7', frets: ['x', 'x', 7, 8, 7, 8], fingers: [0, 0, 1, 3, 2, 4], baseFret: 7 },
+      { name: 'A#dim7', frets: ['x', 'x', 8, 9, 8, 9], fingers: [0, 0, 1, 3, 2, 4], baseFret: 8 },
+    ],
+  },
 ];
