@@ -146,7 +146,8 @@ export type ChordCategoryId =
   | 'apostila-moveis-dim7'
   | 'apostila-moveis-b9'
   | 'apostila-moveis-fsharpdim7'
-  | 'apostila-moveis-b7m9';
+  | 'apostila-moveis-b7m9'
+  | 'apostila-pestana-e';
 
 export const CHORD_CATEGORIES: Array<{
   id: ChordCategoryId;
@@ -297,6 +298,11 @@ export const CHORD_CATEGORIES: Array<{
     id: 'apostila-moveis-b7m9',
     label: 'Acordes móveis (formato de B7M(9))',
     description: 'Acordes móveis de 4 cordas sem pestana usando o formato de B7M(9)',
+  },
+  {
+    id: 'apostila-pestana-e',
+    label: 'Maiores da carreira de cima (formato E)',
+    description: 'Acordes maiores com pestana na 6ª corda usando o formato de E',
   },
 ];
 
