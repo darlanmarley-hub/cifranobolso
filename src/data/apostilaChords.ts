@@ -771,4 +771,15 @@ export const APOSTILA_SECTIONS: ApostilaSection[] = [
       { name: 'C#', frets: ['x', 4, 6, 6, 6, 4], fingers: [0, 1, 2, 3, 4, 1], baseFret: 4, barres: [4] },
     ],
   },
+  {
+    id: 'apostila-pestana-asharpm',
+    label: 'Menores da carreira de baixo (formato A#m)',
+    description: 'Acordes menores com pestana na 5ª corda usando o formato de A#m',
+    chords: [
+      { name: 'A#m', frets: ['x', 1, 3, 3, 2, 1], fingers: [0, 1, 3, 4, 2, 1], baseFret: 1, barres: [1] },
+      { name: 'Bm', frets: ['x', 2, 4, 4, 3, 2], fingers: [0, 1, 3, 4, 2, 1], baseFret: 2, barres: [2] },
+      { name: 'Cm', frets: ['x', 3, 5, 5, 4, 3], fingers: [0, 1, 3, 4, 2, 1], baseFret: 3, barres: [3] },
+      { name: 'C#m', frets: ['x', 4, 6, 6, 5, 4], fingers: [0, 1, 3, 4, 2, 1], baseFret: 4, barres: [4] },
+    ],
+  },
 ];
