@@ -131,27 +131,27 @@ export const CHORD_CATEGORIES: Array<{
 }> = [
   {
     id: 'apostila-1-1',
-    label: '1.1 - Naturais sem pestana',
+    label: 'Naturais sem pestana',
     description: 'Acordes maiores e menores, naturais, sem # ou b e sem pestana',
   },
   {
     id: 'apostila-1-2',
-    label: '1.2 - Com 7 naturais sem pestana',
+    label: 'Com 7 naturais sem pestana',
     description: 'Acordes maiores e menores, com 7 naturais, sem # ou b e sem pestana',
   },
   {
     id: 'apostila-1-3',
-    label: '1.3 - Com 7+ naturais sem pestana',
+    label: 'Com 7+ naturais sem pestana',
     description: 'Acordes maiores e menores, com 7+ naturais, sem # ou b e sem pestana',
   },
   {
     id: 'apostila-1-4',
-    label: '1.4 - Diminutos sem pestana',
+    label: 'Diminutos sem pestana',
     description: 'Acordes diminutos, sem pestana',
   },
   {
     id: 'apostila-1-5',
-    label: '1.5 - Quinta aumentada (5+) sem pestana',
+    label: 'Quinta aumentada (5+) sem pestana',
     description: 'Acordes com 5+ (quinta aumentada), sem pestana',
   },
 ];

@@ -10,7 +10,7 @@ export interface ApostilaSection {
 export const APOSTILA_SECTIONS: ApostilaSection[] = [
   {
     id: 'apostila-1-1',
-    label: '1.1 - Naturais sem pestana',
+    label: 'Naturais sem pestana',
     description: 'Acordes maiores e menores, naturais, sem # ou b e sem pestana',
     chords: [
       { name: 'C', frets: ['x', 3, 2, 0, 1, 0], fingers: [0, 3, 2, 0, 1, 0], baseFret: 1 },
@@ -31,7 +31,7 @@ export const APOSTILA_SECTIONS: ApostilaSection[] = [
   },
   {
     id: 'apostila-1-2',
-    label: '1.2 - Com 7 naturais sem pestana',
+    label: 'Com 7 naturais sem pestana',
     description: 'Acordes maiores e menores, com 7 naturais, sem # ou b e sem pestana',
     chords: [
       { name: 'C7', frets: ['x', 3, 2, 3, 1, 0], fingers: [0, 3, 2, 4, 1, 0], baseFret: 1 },
@@ -52,7 +52,7 @@ export const APOSTILA_SECTIONS: ApostilaSection[] = [
   },
   {
     id: 'apostila-1-3',
-    label: '1.3 - Com 7+ naturais sem pestana',
+    label: 'Com 7+ naturais sem pestana',
     description: 'Acordes maiores e menores, com 7+ naturais, sem # ou b e sem pestana',
     chords: [
       { name: 'Cmaj7', frets: ['x', 3, 2, 0, 0, 0], fingers: [0, 3, 2, 0, 0, 0], baseFret: 1 },
@@ -73,7 +73,7 @@ export const APOSTILA_SECTIONS: ApostilaSection[] = [
   },
   {
     id: 'apostila-1-4',
-    label: '1.4 - Diminutos sem pestana',
+    label: 'Diminutos sem pestana',
     description: 'Acordes diminutos, sem pestana',
     chords: [
       { name: 'Cdim', frets: ['x', 3, 4, 5, 4, 'x'], fingers: [0, 1, 2, 4, 3, 0], baseFret: 3 },
@@ -87,7 +87,7 @@ export const APOSTILA_SECTIONS: ApostilaSection[] = [
   },
   {
     id: 'apostila-1-5',
-    label: '1.5 - Quinta aumentada (5+) sem pestana',
+    label: 'Quinta aumentada (5+) sem pestana',
     description: 'Acordes com 5+ (quinta aumentada), sem pestana',
     chords: [
       { name: 'Caug', frets: ['x', 3, 2, 1, 1, 'x'], fingers: [0, 4, 3, 1, 2, 0], baseFret: 1 },
