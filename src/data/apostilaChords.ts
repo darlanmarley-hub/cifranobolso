@@ -663,4 +663,19 @@ export const APOSTILA_SECTIONS: ApostilaSection[] = [
       { name: 'A#dim7', frets: ['x', 'x', 8, 9, 8, 9], fingers: [0, 0, 1, 3, 2, 4], baseFret: 8 },
     ],
   },
+  {
+    id: 'apostila-moveis-b9',
+    label: 'Acordes móveis (formato de B9)',
+    description: 'Acordes móveis de 4 cordas sem pestana usando o formato de B9',
+    chords: [
+      { name: 'B9', frets: ['x', 2, 1, 2, 2, 'x'], fingers: [0, 2, 1, 3, 4, 0], baseFret: 1 },
+      { name: 'C9', frets: ['x', 3, 2, 3, 3, 'x'], fingers: [0, 2, 1, 3, 4, 0], baseFret: 2 },
+      { name: 'C#9', frets: ['x', 4, 3, 4, 4, 'x'], fingers: [0, 2, 1, 3, 4, 0], baseFret: 3 },
+      { name: 'D9', frets: ['x', 5, 4, 5, 5, 'x'], fingers: [0, 2, 1, 3, 4, 0], baseFret: 4 },
+      { name: 'D#9', frets: ['x', 6, 5, 6, 6, 'x'], fingers: [0, 2, 1, 3, 4, 0], baseFret: 5 },
+      { name: 'E9', frets: ['x', 7, 6, 7, 7, 'x'], fingers: [0, 2, 1, 3, 4, 0], baseFret: 6 },
+      { name: 'F9', frets: ['x', 8, 7, 8, 8, 'x'], fingers: [0, 2, 1, 3, 4, 0], baseFret: 7 },
+      { name: 'F#9', frets: ['x', 9, 8, 9, 9, 'x'], fingers: [0, 2, 1, 3, 4, 0], baseFret: 8 },
+    ],
+  },
 ];
