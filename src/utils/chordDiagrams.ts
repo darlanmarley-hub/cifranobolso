@@ -150,7 +150,8 @@ export type ChordCategoryId =
   | 'apostila-pestana-e'
   | 'apostila-pestana-em'
   | 'apostila-pestana-asharp'
-  | 'apostila-pestana-asharpm';
+  | 'apostila-pestana-asharpm'
+  | 'apostila-formatos-c';
 
 export const CHORD_CATEGORIES: Array<{
   id: ChordCategoryId;
@@ -321,6 +322,11 @@ export const CHORD_CATEGORIES: Array<{
     id: 'apostila-pestana-asharpm',
     label: 'Menores da carreira de baixo (formato A#m)',
     description: 'Acordes menores com pestana na 5ª corda usando o formato de A#m',
+  },
+  {
+    id: 'apostila-formatos-c',
+    label: 'Formatos do acorde C (dó maior)',
+    description: 'Diferentes formas e posições para montar o acorde C',
   },
 ];
 

@@ -782,4 +782,23 @@ export const APOSTILA_SECTIONS: ApostilaSection[] = [
       { name: 'C#m', frets: ['x', 4, 6, 6, 5, 4], fingers: [0, 1, 3, 4, 2, 1], baseFret: 4, barres: [4] },
     ],
   },
+  {
+    id: 'apostila-formatos-c',
+    label: 'Formatos do acorde C (dó maior)',
+    description: 'Diferentes formas e posições para montar o acorde C no braço do violão',
+    chords: [
+      { name: 'C', frets: ['x', 3, 'x', 0, 1, 0], fingers: [0, 3, 0, 0, 1, 0], baseFret: 1 },
+      { name: 'C', frets: ['x', 3, 2, 0, 1, 'x'], fingers: [0, 3, 2, 0, 1, 0], baseFret: 1 },
+      { name: 'C', frets: ['x', 3, 2, 0, 1, 3], fingers: [0, 3, 2, 0, 1, 4], baseFret: 1 },
+      { name: 'C', frets: ['x', 3, 2, 0, 1, 0], fingers: [0, 3, 2, 0, 1, 0], baseFret: 1 },
+      { name: 'C', frets: ['x', 3, 'x', 5, 5, 3], fingers: [0, 1, 0, 3, 4, 1], baseFret: 3, barres: [3] },
+      { name: 'C', frets: ['x', 3, 5, 5, 5, 'x'], fingers: [0, 1, 2, 3, 4, 0], baseFret: 2 },
+      { name: 'C', frets: ['x', 3, 5, 5, 5, 3], fingers: [0, 1, 2, 3, 4, 1], baseFret: 3, barres: [3] },
+      { name: 'C', frets: [8, 'x', 5, 5, 5, 'x'], fingers: [4, 0, 1, 1, 1, 0], baseFret: 5, barres: [5] },
+      { name: 'C', frets: [8, 'x', 5, 5, 5, 8], fingers: [2, 0, 1, 1, 1, 4], baseFret: 5, barres: [5] },
+      { name: 'C', frets: [8, 7, 5, 5, 5, 8], fingers: [3, 2, 1, 1, 1, 4], baseFret: 5, barres: [5] },
+      { name: 'C', frets: [8, 7, 5, 5, 'x', 'x'], fingers: [4, 3, 1, 1, 0, 0], baseFret: 5, barres: [5] },
+      { name: 'C', frets: [8, 7, 5, 5, 8, 'x'], fingers: [3, 2, 1, 1, 4, 0], baseFret: 5, barres: [5] },
+    ],
+  },
 ];

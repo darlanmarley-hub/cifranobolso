@@ -284,9 +284,9 @@ export const ChordDictionaryView: React.FC<ChordDictionaryViewProps> = ({
             </div>
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
-              {filteredItems.map((item) => (
+              {filteredItems.map((item, idx) => (
                 <button
-                  key={item.name}
+                  key={`${item.name}-${idx}`}
                   type="button"
                   onClick={() => {
                     setSelectedChord(item);
