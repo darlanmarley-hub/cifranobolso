@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Check,
-  Clock,
   Edit3,
   FileAudio,
   Loader2,
@@ -247,7 +246,6 @@ export const SyncPlayerView: React.FC<SyncPlayerViewProps> = ({
   const [playbackRate, setPlaybackRate] = useState(1);
   const [editingEventId, setEditingEventId] = useState<string | null>(null);
   const [editingChordText, setEditingChordText] = useState('');
-  const [liveMarkChord, setLiveMarkChord] = useState('C');
   const [savedNotice, setSavedNotice] = useState(false);
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -260,7 +258,6 @@ export const SyncPlayerView: React.FC<SyncPlayerViewProps> = ({
     basePerfMs: 0,
     lastYtSample: -1,
   });
-  const tapTimesRef = useRef<number[]>([]);
   const countInTimerRef = useRef<number | null>(null);
   const autoCountInTriggeredRef = useRef<string | null>(null);
 
@@ -410,7 +407,6 @@ export const SyncPlayerView: React.FC<SyncPlayerViewProps> = ({
   const bpm = session?.bpm ?? 110;
   const beatsPerBar = session?.beatsPerBar ?? 4;
   const beatSec = 60 / Math.max(40, bpm);
-  const barSec = beatSec * beatsPerBar;
 
   // Live beat & measure math
   const effectiveTime = Math.max(0, currentTime - syncOffsetSec);
@@ -716,24 +712,6 @@ export const SyncPlayerView: React.FC<SyncPlayerViewProps> = ({
     );
   };
 
-  const handleTapTempo = () => {
-    const now = performance.now();
-    const recent = tapTimesRef.current.filter((t) => now - t < 2500);
-    recent.push(now);
-    tapTimesRef.current = recent.slice(-6);
-
-    if (recent.length >= 2) {
-      let sumDiff = 0;
-      for (let i = 1; i < recent.length; i++) {
-        sumDiff += recent[i] - recent[i - 1];
-      }
-      const avgMs = sumDiff / (recent.length - 1);
-      if (avgMs > 250 && avgMs < 1500) {
-        updateBpmAndRescale(60000 / avgMs);
-      }
-    }
-  };
-
   const changeRate = (rate: number) => {
     setPlaybackRate(rate);
     if (session?.mode === 'audio' && audioRef.current) {
@@ -741,19 +719,6 @@ export const SyncPlayerView: React.FC<SyncPlayerViewProps> = ({
     } else if (session?.mode === 'youtube' && ytPlayerRef.current) {
       ytPlayerRef.current.setPlaybackRate(rate);
     }
-  };
-
-  const handleMarkLiveChord = () => {
-    const chord = liveMarkChord.trim() || 'C';
-    const t = Number(Math.max(0, currentTime - syncOffsetSec).toFixed(2));
-    const newEv: SyncChordEvent = {
-      id: `mark-${Date.now()}`,
-      timeSec: t,
-      durationSec: barSec,
-      chord,
-    };
-    setEvents((prev) => [...prev, newEv].sort((a, b) => a.timeSec - b.timeSec));
-    playChordSound(displayChord(chord), instrumentMode);
   };
 
   const handleSaveSessionToLibrary = () => {
@@ -1256,73 +1221,6 @@ export const SyncPlayerView: React.FC<SyncPlayerViewProps> = ({
                 )}
               </div>
             )}
-          </div>
-
-          {/* Sync Offset + Fine Nudge + Tap Tempo + Tap Mark */}
-          <div
-            className={`pt-2.5 border-t flex flex-wrap items-center gap-1.5 ${
-              isDark ? 'border-white/10' : 'border-zinc-100'
-            }`}
-          >
-            <button
-              type="button"
-              onClick={() => setSyncOffsetSec(Number(currentTime.toFixed(2)))}
-              className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition cursor-pointer ${
-                isDark
-                  ? 'border-purple-500/40 bg-purple-500/10 text-purple-300 hover:bg-purple-500/20'
-                  : 'border-purple-300 bg-purple-50 text-purple-700 hover:bg-purple-100'
-              }`}
-              title="Alinhe o Compasso 1 Tempo 1 com o início real da música no vídeo"
-            >
-              Tempo 1 ({formatTime(currentTime)})
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setSyncOffsetSec((s) => Number((s - 0.1).toFixed(2)))}
-              className="px-2 py-1.5 rounded-xl text-[11px] font-mono-cifra font-bold bg-zinc-800 text-zinc-200 hover:bg-zinc-700 cursor-pointer"
-              title="Adiantar acordes em 100ms"
-            >
-              -0.1s
-            </button>
-            <button
-              type="button"
-              onClick={() => setSyncOffsetSec((s) => Number((s + 0.1).toFixed(2)))}
-              className="px-2 py-1.5 rounded-xl text-[11px] font-mono-cifra font-bold bg-zinc-800 text-zinc-200 hover:bg-zinc-700 cursor-pointer"
-              title="Atrasar acordes em 100ms"
-            >
-              +0.1s
-            </button>
-
-            <button
-              type="button"
-              onClick={handleTapTempo}
-              className="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 hover:bg-amber-500/30 cursor-pointer"
-              title="Clique no ritmo da música para ajustar o BPM automaticamente"
-            >
-              Tap BPM
-            </button>
-
-            <div className="flex items-center gap-1.5 ml-auto">
-              <input
-                type="text"
-                value={liveMarkChord}
-                onChange={(e) => setLiveMarkChord(e.target.value)}
-                placeholder="Acorde"
-                className={`w-16 px-2 py-1.5 rounded-xl border text-xs font-bold font-mono-cifra outline-none ${
-                  isDark
-                    ? 'bg-zinc-900 border-white/10 text-white'
-                    : 'bg-zinc-50 border-zinc-200 text-zinc-900'
-                }`}
-              />
-              <button
-                type="button"
-                onClick={handleMarkLiveChord}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-[11px] font-bold cursor-pointer transition"
-              >
-                <Clock className="w-3 h-3" />+ Acorde
-              </button>
-            </div>
           </div>
         </div>
       </div>
