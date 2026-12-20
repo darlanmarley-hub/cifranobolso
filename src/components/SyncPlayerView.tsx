@@ -178,6 +178,30 @@ function buildEventsFromTimedChords(
   return events;
 }
 
+function playCountInClick(accent: boolean) {
+  const AudioCtx =
+    window.AudioContext ||
+    (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+  if (!AudioCtx) return;
+  try {
+    const ctx = new AudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(accent ? 1280 : 880, ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(accent ? 760 : 520, ctx.currentTime + 0.05);
+    gain.gain.setValueAtTime(accent ? 0.35 : 0.22, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.06);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.07);
+    setTimeout(() => ctx.close().catch(() => {}), 150);
+  } catch {
+    // ignore audio context restrictions
+  }
+}
+
 export const SyncPlayerView: React.FC<SyncPlayerViewProps> = ({
   isDark,
   instrumentMode,
@@ -211,6 +235,13 @@ export const SyncPlayerView: React.FC<SyncPlayerViewProps> = ({
 
   const [events, setEvents] = useState<SyncChordEvent[]>([]);
   const [syncOffsetSec, setSyncOffsetSec] = useState(0);
+  const [countInEnabled, setCountInEnabled] = useState(true);
+  const [anacrusisBeats, setAnacrusisBeats] = useState<0 | 1 | 2 | 3>(0);
+  const [countInState, setCountInState] = useState<{
+    beat: number;
+    total: number;
+    isAnacrusis: boolean;
+  } | null>(null);
   const [transposeSteps, setTransposeSteps] = useState(0);
   const [currentTime, setCurrentTime] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -231,6 +262,15 @@ export const SyncPlayerView: React.FC<SyncPlayerViewProps> = ({
     lastYtSample: -1,
   });
   const tapTimesRef = useRef<number[]>([]);
+  const countInTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (countInTimerRef.current) {
+        window.clearInterval(countInTimerRef.current);
+      }
+    };
+  }, []);
 
   const isKeyboard = instrumentMode === 'keyboard';
 
@@ -559,20 +599,74 @@ export const SyncPlayerView: React.FC<SyncPlayerViewProps> = ({
     }
   };
 
-  const togglePlayPause = () => {
+  const startMediaImmediately = () => {
     if (!session) return;
     if (session.mode === 'audio' && audioRef.current) {
-      if (audioRef.current.paused) {
-        audioRef.current.play().catch(() => {});
-      } else {
-        audioRef.current.pause();
-      }
+      audioRef.current.play().catch(() => {});
     } else if (session.mode === 'youtube' && ytPlayerRef.current) {
-      if (isPlaying) {
-        ytPlayerRef.current.pauseVideo();
-      } else {
-        ytPlayerRef.current.playVideo();
+      ytPlayerRef.current.playVideo();
+    }
+  };
+
+  const cancelCountIn = () => {
+    if (countInTimerRef.current) {
+      window.clearInterval(countInTimerRef.current);
+      countInTimerRef.current = null;
+    }
+    setCountInState(null);
+  };
+
+  const startWithCountIn = () => {
+    if (!session) return;
+    cancelCountIn();
+
+    const stepMs = Math.max(220, ((60 / Math.max(40, bpm)) / playbackRate) * 1000);
+    const totalCountBeats = beatsPerBar + anacrusisBeats;
+    let step = 0;
+
+    const triggerStep = () => {
+      step++;
+      if (step > totalCountBeats) {
+        cancelCountIn();
+        startMediaImmediately();
+        return;
       }
+
+      const isAnacrusis = step > beatsPerBar;
+      const displayBeat = isAnacrusis
+        ? beatsPerBar - anacrusisBeats + (step - beatsPerBar)
+        : step;
+
+      playCountInClick(displayBeat === 1);
+      setCountInState({
+        beat: displayBeat,
+        total: beatsPerBar,
+        isAnacrusis,
+      });
+    };
+
+    triggerStep();
+    countInTimerRef.current = window.setInterval(triggerStep, stepMs);
+  };
+
+  const togglePlayPause = () => {
+    if (!session) return;
+    if (countInState) {
+      cancelCountIn();
+      return;
+    }
+    if (isPlaying) {
+      if (session.mode === 'audio' && audioRef.current) {
+        audioRef.current.pause();
+      } else if (session.mode === 'youtube' && ytPlayerRef.current) {
+        ytPlayerRef.current.pauseVideo();
+      }
+      return;
+    }
+    if (countInEnabled && currentTime < 0.8) {
+      startWithCountIn();
+    } else {
+      startMediaImmediately();
     }
   };
 
@@ -1020,22 +1114,38 @@ export const SyncPlayerView: React.FC<SyncPlayerViewProps> = ({
             isDark ? 'bg-zinc-950 border-white/10' : 'bg-white border-zinc-200 shadow-xs'
           }`}
         >
-          {/* Beat & Measure Strip (1 2 3 4) */}
+          {/* Beat & Measure Strip (1 2 3 4) + Count-In / Anacruse Banner */}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <span className="text-[11px] font-bold uppercase tracking-wider text-purple-400">
-                Compasso {currentBar} • Tempo {currentBeatInBar}/{beatsPerBar}
+              <span
+                className={`text-[11px] font-bold uppercase tracking-wider ${
+                  countInState?.isAnacrusis
+                    ? 'text-amber-400'
+                    : countInState
+                    ? 'text-fuchsia-400'
+                    : 'text-purple-400'
+                }`}
+              >
+                {countInState
+                  ? countInState.isAnacrusis
+                    ? `Anacruse (Entrada) • Tempo ${countInState.beat}/${countInState.total}`
+                    : `Contagem Prévia • Tempo ${countInState.beat}/${countInState.total}`
+                  : `Compasso ${currentBar} • Tempo ${currentBeatInBar}/${beatsPerBar}`}
               </span>
               <div className="flex items-center gap-2 mt-1.5">
                 {Array.from({ length: beatsPerBar }).map((_, bIdx) => {
                   const beatNum = bIdx + 1;
-                  const activeBeat = beatNum === currentBeatInBar;
+                  const activeBeat = countInState
+                    ? beatNum === countInState.beat
+                    : beatNum === currentBeatInBar;
                   return (
                     <div
                       key={beatNum}
                       className={`w-9 h-9 rounded-xl flex items-center justify-center font-mono-cifra text-sm font-extrabold transition-all ${
                         activeBeat
-                          ? beatNum === 1
+                          ? countInState?.isAnacrusis
+                            ? 'bg-gradient-to-br from-amber-400 to-orange-500 text-zinc-950 scale-110 shadow-lg shadow-amber-500/40'
+                            : beatNum === 1
                             ? 'bg-gradient-to-br from-fuchsia-500 to-purple-600 text-white scale-110 shadow-lg shadow-purple-500/40'
                             : 'bg-purple-600 text-white scale-105 shadow-md shadow-purple-500/30'
                           : isDark
@@ -1176,6 +1286,42 @@ export const SyncPlayerView: React.FC<SyncPlayerViewProps> = ({
               Tap BPM
             </button>
 
+            {/* Count-In + Anacruse controls */}
+            <button
+              type="button"
+              onClick={() => setCountInEnabled((v) => !v)}
+              className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition cursor-pointer ${
+                countInEnabled
+                  ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+                  : 'bg-zinc-800 text-zinc-400 border-white/10'
+              }`}
+              title="Contagem 1-2-3-4 antes de iniciar a música"
+            >
+              Contagem {countInEnabled ? 'ON' : 'OFF'}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setAnacrusisBeats((a) => ((a + 1) % 4) as 0 | 1 | 2 | 3)}
+              className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition cursor-pointer ${
+                anacrusisBeats > 0
+                  ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
+                  : 'bg-zinc-800 text-zinc-400 border-white/10'
+              }`}
+              title="Tempos de anacruse (entrada antes do Compasso 1)"
+            >
+              Anacruse: {anacrusisBeats === 0 ? 'Off' : `${anacrusisBeats}t`}
+            </button>
+
+            <button
+              type="button"
+              onClick={startWithCountIn}
+              className="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-fuchsia-600/25 text-fuchsia-300 border border-fuchsia-500/40 hover:bg-fuchsia-600/35 cursor-pointer"
+              title="Iniciar contagem prévia + anacruse agora"
+            >
+              Contar e Tocar
+            </button>
+
             <div className="flex items-center gap-1.5 ml-auto">
               <input
                 type="text"
@@ -1233,6 +1379,24 @@ export const SyncPlayerView: React.FC<SyncPlayerViewProps> = ({
             className="absolute top-0 bottom-0 left-1/3 flex items-stretch will-change-transform"
             style={{ transform: `translate3d(-${trackOffsetPx}px, 0, 0)` }}
           >
+            {anacrusisBeats > 0 && (
+              <div
+                style={{ width: `${Math.max(56, anacrusisBeats * beatSec * PX_PER_SEC)}px` }}
+                className="shrink-0 border-r border-amber-500/40 bg-amber-500/15 px-2 py-2 flex flex-col justify-between"
+              >
+                <span className="text-[10px] font-mono-cifra font-bold text-amber-400">
+                  Ana.
+                </span>
+                <div className="px-2 py-1 rounded-lg bg-amber-500/20 text-amber-300 text-center font-mono-cifra font-bold text-xs">
+                  Entrada
+                </div>
+                <div className="flex items-center justify-around text-[10px] font-mono-cifra text-amber-300 font-bold">
+                  {Array.from({ length: anacrusisBeats }).map((_, i) => (
+                    <span key={i}>{beatsPerBar - anacrusisBeats + i + 1}</span>
+                  ))}
+                </div>
+              </div>
+            )}
             {events.map((ev, idx) => {
               const widthPx = Math.max(72, ev.durationSec * PX_PER_SEC);
               const active = idx === activeIndex;
