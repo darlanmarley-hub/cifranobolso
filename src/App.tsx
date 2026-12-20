@@ -527,19 +527,19 @@ export function App() {
             : 'bg-white/75 border-slate-200/80'
         }`}
       >
-        <div className="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
+        <div className="max-w-5xl mx-auto px-3 sm:px-4 h-15 sm:h-16 flex items-center justify-between gap-2 sm:gap-4">
           {/* Brand */}
           <button
             onClick={() => {
               setActiveSetlistId(null);
               setActiveView('library');
             }}
-            className="flex items-center gap-3 cursor-pointer group"
+            className="flex items-center gap-2 sm:gap-2.5 shrink-0 cursor-pointer group"
           >
-            <div className="w-9 h-9 rounded-2xl bg-gradient-to-br from-purple-600 via-violet-600 to-fuchsia-600 flex items-center justify-center text-white shadow-md shadow-purple-500/30 group-hover:scale-105 transition">
-              <Guitar className="w-4.5 h-4.5" />
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl sm:rounded-2xl bg-gradient-to-br from-purple-600 via-violet-600 to-fuchsia-600 flex items-center justify-center text-white shadow-md shadow-purple-500/30 group-hover:scale-105 transition shrink-0">
+              <Guitar className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
             </div>
-            <span className="font-display font-extrabold text-lg tracking-tight">
+            <span className="font-display font-extrabold text-[15px] sm:text-lg tracking-tight whitespace-nowrap">
               Cifra{' '}
               <span className="bg-gradient-to-r from-purple-400 to-fuchsia-400 bg-clip-text text-transparent">
                 no Bolso
@@ -667,11 +667,11 @@ export function App() {
           </nav>
 
           {/* Right Utilities */}
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
             {!isOnline && (
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-400 mr-1">
+              <span className="hidden xs:inline-flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-400">
                 <WifiOff className="w-3 h-3" />
-                Offline
+                <span className="hidden sm:inline">Offline</span>
               </span>
             )}
             <button
@@ -686,7 +686,7 @@ export function App() {
                   ? 'Modo Teclado ativo (clique para Violão)'
                   : 'Mudar para versão Teclado'
               }
-              className={`inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl transition cursor-pointer text-xs font-bold ${
+              className={`inline-flex items-center justify-center gap-1.5 h-8 sm:h-9 px-2 sm:px-2.5 rounded-xl transition cursor-pointer text-xs font-bold ${
                 settings.instrumentMode === 'keyboard'
                   ? 'bg-gradient-to-r from-purple-600 to-violet-600 text-white shadow-md shadow-purple-500/40 ring-2 ring-purple-400/60'
                   : isDark
@@ -694,7 +694,7 @@ export function App() {
                   : 'hover:bg-slate-100 text-slate-600'
               }`}
             >
-              <Piano className="w-5 h-5 shrink-0" />
+              <Piano className="w-4.5 h-4.5 shrink-0" />
               <span className="hidden md:inline">Teclado</span>
             </button>
 
@@ -708,7 +708,7 @@ export function App() {
                     ? 'Tudo Offline ✓'
                     : 'Deixar Tudo Offline'
                 }
-                className={`p-2 rounded-xl transition ${
+                className={`inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-xl transition ${
                   songs.every((s) => s.isOffline)
                     ? 'text-emerald-400/80 cursor-default'
                     : isDark
@@ -725,7 +725,7 @@ export function App() {
                 handleUpdateSettings({ theme: isDark ? 'light' : 'dark' })
               }
               title={isDark ? 'Modo Claro' : 'Modo Palco (Escuro)'}
-              className={`p-2.5 rounded-xl transition cursor-pointer ${
+              className={`inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-xl transition cursor-pointer ${
                 isDark
                   ? 'hover:bg-white/10 text-amber-400'
                   : 'hover:bg-slate-100 text-slate-600'
@@ -740,7 +740,7 @@ export function App() {
                 setActiveView('profile');
               }}
               title={`Perfil (${isOnline ? 'Conta Online' : 'Offline'})`}
-              className="relative ml-1 w-9 h-9 rounded-full border border-purple-500/40 bg-zinc-900 flex items-center justify-center overflow-visible cursor-pointer hover:scale-105 transition"
+              className="relative w-8 h-8 sm:w-9 sm:h-9 rounded-full border border-purple-500/40 bg-zinc-900 flex items-center justify-center overflow-visible cursor-pointer hover:scale-105 transition shrink-0"
             >
               {profile.avatarUrl ? (
                 <img
@@ -881,25 +881,6 @@ export function App() {
                       </div>
                     )}
                   </div>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setActiveSetlistId(null);
-                      setActiveView('profile');
-                      setShowMobileNavMenu(false);
-                    }}
-                    className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer ${
-                      activeView === 'profile'
-                        ? 'bg-gradient-to-r from-purple-600 to-violet-600 text-white'
-                        : isDark
-                        ? 'text-zinc-200 hover:bg-zinc-900'
-                        : 'text-zinc-800 hover:bg-purple-50'
-                    }`}
-                  >
-                    <User className="w-4.5 h-4.5" />
-                    Perfil
-                  </button>
                 </div>
               )}
             </div>
