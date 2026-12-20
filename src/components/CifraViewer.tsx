@@ -18,8 +18,10 @@ import {
   X,
   RotateCcw,
   Edit3,
+  Volume2,
 } from 'lucide-react';
 import type { AppSettings, Setlist, Song } from '../types/cifra';
+import { playChordSound } from '../utils/chordAudio';
 import {
   extractUniqueChords,
   parseCifraContent,
@@ -167,6 +169,11 @@ export const CifraViewer: React.FC<CifraViewerProps> = ({
     } catch {
       // Ignore fullscreen errors
     }
+  };
+
+  const openChordWithSound = (chordName: string) => {
+    setSelectedChord(chordName);
+    playChordSound(chordName, isKeyboard ? 'keyboard' : 'guitar');
   };
 
   const handleChordHover = (chordName: string, el: HTMLElement) => {
@@ -576,7 +583,7 @@ export const CifraViewer: React.FC<CifraViewerProps> = ({
               {uniqueChords.map((chord) => (
                 <button
                   key={chord}
-                  onClick={() => setSelectedChord(chord)}
+                  onClick={() => openChordWithSound(chord)}
                   className={`shrink-0 rounded-xl p-1 transition cursor-pointer ${
                     isDark ? 'hover:bg-slate-800' : 'hover:bg-white hover:shadow-xs'
                   }`}
@@ -628,7 +635,7 @@ export const CifraViewer: React.FC<CifraViewerProps> = ({
                       <button
                         key={tIdx}
                         type="button"
-                        onClick={() => setSelectedChord(tok.chordName!)}
+                        onClick={() => openChordWithSound(tok.chordName!)}
                         onMouseEnter={(e) => handleChordHover(tok.chordName!, e.currentTarget)}
                         onMouseLeave={() => setHoveredChord(null)}
                         className={`hover:underline cursor-pointer rounded px-0.5 -mx-0.5 transition ${
@@ -811,6 +818,14 @@ export const CifraViewer: React.FC<CifraViewerProps> = ({
             ) : (
               <ChordDiagramSVG chordName={selectedChord} isDark={isDark} size="lg" />
             )}
+            <button
+              type="button"
+              onClick={() => playChordSound(selectedChord, isKeyboard ? 'keyboard' : 'guitar')}
+              className="mt-3 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-500 hover:to-violet-500 text-white text-xs font-bold shadow-sm transition cursor-pointer"
+            >
+              <Volume2 className="w-4 h-4" />
+              Ouvir Novamente
+            </button>
             <p className="text-xs text-slate-400 mt-2">Toque fora para fechar</p>
           </div>
         </div>

@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from 'react';
-import { BookOpen, Guitar, Piano, Search, X } from 'lucide-react';
+import { BookOpen, Guitar, Piano, Search, Volume2, X } from 'lucide-react';
 import { APOSTILA_SECTIONS } from '../data/apostilaChords';
 import type { ChordVoicing } from '../types/cifra';
+import { playChordSound } from '../utils/chordAudio';
 import {
   CHORD_CATEGORIES,
   getAllDictionaryChordNames,
@@ -235,7 +236,10 @@ export const ChordDictionaryView: React.FC<ChordDictionaryViewProps> = ({
             <button
               key={item.name}
               type="button"
-              onClick={() => setSelectedChord(item)}
+              onClick={() => {
+                setSelectedChord(item);
+                playChordSound(item.name, isKeyboard ? 'keyboard' : 'guitar', item.voicing);
+              }}
               className={`rounded-2xl border p-3 flex flex-col items-center justify-center transition hover:-translate-y-0.5 cursor-pointer ${
                 isDark
                   ? 'bg-zinc-950/80 border-white/10 hover:border-purple-500/60 hover:bg-zinc-900'
@@ -286,6 +290,20 @@ export const ChordDictionaryView: React.FC<ChordDictionaryViewProps> = ({
                 voicingOverride={selectedChord.voicing}
               />
             )}
+            <button
+              type="button"
+              onClick={() =>
+                playChordSound(
+                  selectedChord.name,
+                  isKeyboard ? 'keyboard' : 'guitar',
+                  selectedChord.voicing
+                )
+              }
+              className="mt-3 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-500 hover:to-violet-500 text-white text-xs font-bold shadow-sm transition cursor-pointer"
+            >
+              <Volume2 className="w-4 h-4" />
+              Ouvir Novamente
+            </button>
             <p className="text-xs text-slate-400 mt-2">Toque fora para fechar</p>
           </div>
         </div>
