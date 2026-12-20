@@ -148,4 +148,18 @@ export const APOSTILA_SECTIONS: ApostilaSection[] = [
       },
     ],
   },
+  {
+    id: 'apostila-1-9',
+    label: 'Power chords (fundamental e quinta)',
+    description: 'Acordes executados nas cordas mais grossas com fundamental e quinta',
+    chords: [
+      { name: 'C5', frets: ['x', 3, 5, 5, 'x', 'x'], fingers: [0, 1, 3, 4, 0, 0], baseFret: 3 },
+      { name: 'D5', frets: ['x', 5, 7, 7, 'x', 'x'], fingers: [0, 1, 3, 4, 0, 0], baseFret: 4 },
+      { name: 'E5', frets: ['x', 7, 9, 'x', 'x', 'x'], fingers: [0, 1, 3, 0, 0, 0], baseFret: 6 },
+      { name: 'F5', frets: [1, 3, 3, 'x', 'x', 'x'], fingers: [1, 3, 4, 0, 0, 0], baseFret: 1 },
+      { name: 'G5', frets: [3, 5, 5, 'x', 'x', 'x'], fingers: [1, 3, 4, 0, 0, 0], baseFret: 2 },
+      { name: 'A5', frets: [5, 7, 7, 'x', 'x', 'x'], fingers: [1, 3, 4, 0, 0, 0], baseFret: 5 },
+      { name: 'B5', frets: [7, 9, 9, 'x', 'x', 'x'], fingers: [1, 3, 4, 0, 0, 0], baseFret: 7 },
+    ],
+  },
 ];

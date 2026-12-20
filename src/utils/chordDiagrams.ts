@@ -125,7 +125,8 @@ export type ChordCategoryId =
   | 'apostila-1-5'
   | 'apostila-1-6'
   | 'apostila-1-7'
-  | 'apostila-1-8';
+  | 'apostila-1-8'
+  | 'apostila-1-9';
 
 export const CHORD_CATEGORIES: Array<{
   id: ChordCategoryId;
@@ -171,6 +172,11 @@ export const CHORD_CATEGORIES: Array<{
     id: 'apostila-1-8',
     label: 'Com 5/9 (quinta e nona)',
     description: 'Acordes com 5/9 (quinta e nona), um com pestana',
+  },
+  {
+    id: 'apostila-1-9',
+    label: 'Power chords (fundamental e quinta)',
+    description: 'Acordes executados nas cordas mais grossas com fundamental e quinta',
   },
 ];
 

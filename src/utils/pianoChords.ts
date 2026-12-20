@@ -67,7 +67,7 @@ export function getPianoChordKeys(chordName: string): PianoChordInfo | null {
   if (/b5|-5/.test(q)) fifth = 6;
   if (/#5|\+5/.test(q)) fifth = 8;
 
-  const intervals = [0, third, fifth];
+  const intervals = /^5$/.test(q) ? [0, fifth] : [0, third, fifth];
 
   // Extensions
   if (/maj7|7M|Δ/i.test(q)) {
