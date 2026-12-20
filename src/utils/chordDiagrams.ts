@@ -152,7 +152,8 @@ export type ChordCategoryId =
   | 'apostila-pestana-asharp'
   | 'apostila-pestana-asharpm'
   | 'apostila-formatos-c'
-  | 'apostila-formatos-d';
+  | 'apostila-formatos-d'
+  | 'apostila-formatos-e';
 
 export const CHORD_CATEGORIES: Array<{
   id: ChordCategoryId;
@@ -333,6 +334,11 @@ export const CHORD_CATEGORIES: Array<{
     id: 'apostila-formatos-d',
     label: 'Formatos do acorde D (ré maior)',
     description: 'Diferentes formas e posições para montar o acorde D',
+  },
+  {
+    id: 'apostila-formatos-e',
+    label: 'Formatos do acorde E (mi maior)',
+    description: 'Diferentes formas e posições para montar o acorde E',
   },
 ];
 
