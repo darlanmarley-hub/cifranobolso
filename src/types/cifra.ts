@@ -38,6 +38,8 @@ export interface Setlist {
   updatedAt: string;
 }
 
+export type InstrumentMode = 'guitar' | 'keyboard' | 'ukulele' | 'cavaquinho' | 'mandolin';
+
 export interface AppSettings {
   theme: 'light' | 'dark';
   fontSize: number; // 12 to 24 (px)
@@ -47,7 +49,7 @@ export interface AppSettings {
   showNotes: boolean;
   scrollSpeed: number; // 1 to 10
   wakeLockEnabled: boolean;
-  instrumentMode?: 'guitar' | 'keyboard';
+  instrumentMode?: InstrumentMode;
 }
 
 export interface ChordVoicing {

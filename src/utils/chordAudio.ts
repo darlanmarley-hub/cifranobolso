@@ -1,5 +1,8 @@
-import type { ChordVoicing } from '../types/cifra';
-import { getChordVoicing } from './chordDiagrams';
+import type { ChordVoicing, InstrumentMode } from '../types/cifra';
+import {
+  getInstrumentChordVoicing,
+  OPEN_STRING_MIDI_BY_INSTRUMENT,
+} from './instrumentChords';
 import { getPianoChordKeys } from './pianoChords';
 
 let audioCtx: AudioContext | null = null;
@@ -175,7 +178,7 @@ function playPianoKey(
  */
 export function playChordSound(
   chordName: string,
-  instrument: 'guitar' | 'keyboard',
+  instrument: InstrumentMode,
   voicingOverride?: ChordVoicing
 ) {
   const ctx = getAudioContext();
@@ -203,17 +206,18 @@ export function playChordSound(
     return;
   }
 
-  // Guitar: standard tuning E2 A2 D3 G3 B3 E4
-  const OPEN_STRING_MIDI = [40, 45, 50, 55, 59, 64];
-  const voicing = voicingOverride ?? getChordVoicing(chordName);
+  const OPEN_STRING_MIDI = OPEN_STRING_MIDI_BY_INSTRUMENT[instrument];
+  const voicing = voicingOverride ?? getInstrumentChordVoicing(chordName, instrument);
 
   if (voicing) {
     let strumIdx = 0;
     voicing.frets.forEach((fret, stringIdx) => {
       if (fret === 'x') return;
-      const midi = OPEN_STRING_MIDI[stringIdx] + fret;
+      const baseMidi = OPEN_STRING_MIDI[stringIdx];
+      if (baseMidi === undefined) return;
+      const midi = baseMidi + fret;
       const freq = midiToFreq(midi);
-      playGuitarString(ctx, master, freq, now + strumIdx * 0.032, 2.5, 0.28);
+      playGuitarString(ctx, master, freq, now + strumIdx * 0.032, 2.3, 0.28);
       strumIdx++;
     });
     return;

@@ -13,6 +13,7 @@ import {
   ChevronDown,
   Menu,
   X,
+  Check,
 } from 'lucide-react';
 import type { ActiveView, AppSettings, Folder, Setlist, Song, UserProfile } from './types/cifra';
 import { SAMPLE_SETLISTS, SAMPLE_SONGS } from './data/sampleSongs';
@@ -33,6 +34,7 @@ import { OnlineSearchModal, type ImportedSongPayload } from './components/Online
 import { ProfileView } from './components/ProfileView';
 import { ChordDictionaryView } from './components/ChordDictionaryView';
 import { CHORD_CATEGORIES, type ChordCategoryId } from './utils/chordDiagrams';
+import { INSTRUMENT_OPTIONS } from './utils/instrumentChords';
 
 const STORAGE_SONGS = 'cifra_no_bolso_songs_v1';
 const STORAGE_SETLISTS = 'cifra_no_bolso_setlists_v1';
@@ -121,9 +123,11 @@ export function App() {
   const [showOnlineSearch, setShowOnlineSearch] = useState(false);
   const [dictionaryCategory, setDictionaryCategory] = useState<ChordCategoryId>('apostila-1-1');
   const [showDictionaryMenu, setShowDictionaryMenu] = useState(false);
+  const [showInstrumentMenu, setShowInstrumentMenu] = useState(false);
   const [showMobileNavMenu, setShowMobileNavMenu] = useState(false);
   const [showMobileDictSubmenu, setShowMobileDictSubmenu] = useState(false);
   const desktopDictMenuRef = useRef<HTMLDivElement | null>(null);
+  const instrumentMenuRef = useRef<HTMLDivElement | null>(null);
   const mobileNavMenuRef = useRef<HTMLDivElement | null>(null);
   const [isOnline, setIsOnline] = useState(() =>
     typeof navigator !== 'undefined' ? navigator.onLine : true
@@ -132,7 +136,7 @@ export function App() {
   const isDark = settings.theme === 'dark';
 
   useEffect(() => {
-    if (!showDictionaryMenu && !showMobileNavMenu) return;
+    if (!showDictionaryMenu && !showMobileNavMenu && !showInstrumentMenu) return;
     const handleClickOutside = (e: PointerEvent) => {
       if (
         showDictionaryMenu &&
@@ -140,6 +144,13 @@ export function App() {
         !desktopDictMenuRef.current.contains(e.target as Node)
       ) {
         setShowDictionaryMenu(false);
+      }
+      if (
+        showInstrumentMenu &&
+        instrumentMenuRef.current &&
+        !instrumentMenuRef.current.contains(e.target as Node)
+      ) {
+        setShowInstrumentMenu(false);
       }
       if (
         showMobileNavMenu &&
@@ -151,7 +162,7 @@ export function App() {
     };
     document.addEventListener('pointerdown', handleClickOutside);
     return () => document.removeEventListener('pointerdown', handleClickOutside);
-  }, [showDictionaryMenu, showMobileNavMenu]);
+  }, [showDictionaryMenu, showMobileNavMenu, showInstrumentMenu]);
 
   useEffect(() => {
     const handleOnline = () => setIsOnline(true);
@@ -674,29 +685,95 @@ export function App() {
                 <span className="hidden sm:inline">Offline</span>
               </span>
             )}
-            <button
-              onClick={() =>
-                handleUpdateSettings({
-                  instrumentMode:
-                    settings.instrumentMode === 'keyboard' ? 'guitar' : 'keyboard',
-                })
-              }
-              title={
-                settings.instrumentMode === 'keyboard'
-                  ? 'Modo Teclado ativo (clique para Violão)'
-                  : 'Mudar para versão Teclado'
-              }
-              className={`inline-flex items-center justify-center gap-1.5 h-8 sm:h-9 px-2 sm:px-2.5 rounded-xl transition cursor-pointer text-xs font-bold ${
-                settings.instrumentMode === 'keyboard'
-                  ? 'bg-gradient-to-r from-purple-600 to-violet-600 text-white shadow-md shadow-purple-500/40 ring-2 ring-purple-400/60'
-                  : isDark
-                  ? 'hover:bg-white/10 text-slate-300'
-                  : 'hover:bg-slate-100 text-slate-600'
-              }`}
-            >
-              <Piano className="w-4.5 h-4.5 shrink-0" />
-              <span className="hidden md:inline">Teclado</span>
-            </button>
+            <div className="relative" ref={instrumentMenuRef}>
+              <button
+                type="button"
+                onClick={() => setShowInstrumentMenu((prev) => !prev)}
+                title="Escolher instrumento (Violão, Teclado, Ukulele, Cavaquinho, Bandolim)"
+                className={`inline-flex items-center justify-center gap-1 h-8 sm:h-9 px-2 sm:px-2.5 rounded-xl transition cursor-pointer text-xs font-bold ${
+                  (settings.instrumentMode ?? 'guitar') !== 'guitar'
+                    ? 'bg-gradient-to-r from-purple-600 to-violet-600 text-white shadow-md shadow-purple-500/40 ring-2 ring-purple-400/60'
+                    : isDark
+                    ? 'hover:bg-white/10 text-slate-300'
+                    : 'hover:bg-slate-100 text-slate-600'
+                }`}
+              >
+                <Piano className="w-4.5 h-4.5 shrink-0" />
+                <span className="hidden md:inline">
+                  {INSTRUMENT_OPTIONS.find(
+                    (opt) => opt.id === (settings.instrumentMode ?? 'guitar')
+                  )?.shortLabel ?? 'Teclado'}
+                </span>
+                <ChevronDown
+                  className={`w-3 h-3 transition-transform ${
+                    showInstrumentMenu ? 'rotate-180' : ''
+                  }`}
+                />
+              </button>
+
+              {showInstrumentMenu && (
+                <div
+                  className={`absolute right-0 mt-2 w-60 rounded-2xl border shadow-2xl p-1.5 z-50 ${
+                    isDark
+                      ? 'bg-zinc-950 border-white/15 text-zinc-100'
+                      : 'bg-white border-zinc-200 text-zinc-900'
+                  }`}
+                >
+                  <div className="px-3 py-1.5">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-purple-400">
+                      Instrumento
+                    </p>
+                  </div>
+                  {INSTRUMENT_OPTIONS.map((inst) => {
+                    const active = (settings.instrumentMode ?? 'guitar') === inst.id;
+                    return (
+                      <button
+                        key={inst.id}
+                        type="button"
+                        onClick={() => {
+                          handleUpdateSettings({ instrumentMode: inst.id });
+                          setShowInstrumentMenu(false);
+                        }}
+                        className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-left transition cursor-pointer ${
+                          active
+                            ? 'bg-purple-600 text-white shadow-xs'
+                            : isDark
+                            ? 'hover:bg-zinc-800/80 text-zinc-200'
+                            : 'hover:bg-zinc-100 text-zinc-800'
+                        }`}
+                      >
+                        <div className="flex items-center gap-2 min-w-0">
+                          {inst.id === 'guitar' ? (
+                            <Guitar className="w-4 h-4 shrink-0" />
+                          ) : inst.id === 'keyboard' ? (
+                            <Piano className="w-4 h-4 shrink-0" />
+                          ) : (
+                            <Music2 className="w-4 h-4 shrink-0" />
+                          )}
+                          <div className="min-w-0">
+                            <p className="text-xs font-bold leading-tight truncate">
+                              {inst.label}
+                            </p>
+                            <p
+                              className={`text-[10px] leading-tight ${
+                                active
+                                  ? 'text-purple-100'
+                                  : isDark
+                                  ? 'text-zinc-400'
+                                  : 'text-zinc-500'
+                              }`}
+                            >
+                              {inst.tuning}
+                            </p>
+                          </div>
+                        </div>
+                        {active && <Check className="w-3.5 h-3.5 shrink-0" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
 
             {songs.length > 0 && (
               <button
@@ -982,7 +1059,8 @@ export function App() {
         {activeView === 'dictionary' && (
           <ChordDictionaryView
             isDark={isDark}
-            defaultKeyboard={settings.instrumentMode === 'keyboard'}
+            instrumentMode={settings.instrumentMode || 'guitar'}
+            onChangeInstrument={(mode) => handleUpdateSettings({ instrumentMode: mode })}
             selectedCategory={dictionaryCategory}
           />
         )}

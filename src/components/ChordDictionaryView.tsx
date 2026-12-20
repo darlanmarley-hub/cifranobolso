@@ -1,17 +1,19 @@
 import React, { useMemo, useState } from 'react';
-import { BookOpen, Guitar, Piano, Search, Volume2, X } from 'lucide-react';
+import { BookOpen, Guitar, Music2, Piano, Search, Volume2, X } from 'lucide-react';
 import { APOSTILA_SECTIONS, SCALE_TABLE_ROWS } from '../data/apostilaChords';
-import type { ChordVoicing } from '../types/cifra';
+import type { ChordVoicing, InstrumentMode } from '../types/cifra';
 import { playChordSound } from '../utils/chordAudio';
 import {
   type ChordCategoryId,
 } from '../utils/chordDiagrams';
+import { INSTRUMENT_OPTIONS } from '../utils/instrumentChords';
 import { ChordDiagramSVG } from './ChordDiagramSVG';
 import { PianoChordSVG } from './PianoChordSVG';
 
 interface ChordDictionaryViewProps {
   isDark: boolean;
-  defaultKeyboard?: boolean;
+  instrumentMode?: InstrumentMode;
+  onChangeInstrument?: (mode: InstrumentMode) => void;
   selectedCategory: ChordCategoryId;
 }
 
@@ -33,12 +35,21 @@ const ROOT_FILTERS = [
 
 export const ChordDictionaryView: React.FC<ChordDictionaryViewProps> = ({
   isDark,
-  defaultKeyboard = false,
+  instrumentMode: externalInstrumentMode = 'guitar',
+  onChangeInstrument,
   selectedCategory,
 }) => {
   const [query, setQuery] = useState('');
   const [selectedRoot, setSelectedRoot] = useState('Todos');
-  const [isKeyboard, setIsKeyboard] = useState(defaultKeyboard);
+  const [localInstrument, setLocalInstrument] = useState<InstrumentMode>(externalInstrumentMode);
+  const instrumentMode = onChangeInstrument ? externalInstrumentMode : localInstrument;
+  const setInstrumentMode = (mode: InstrumentMode) => {
+    setLocalInstrument(mode);
+    onChangeInstrument?.(mode);
+  };
+  const isKeyboard = instrumentMode === 'keyboard';
+  const activeInstrumentOption =
+    INSTRUMENT_OPTIONS.find((opt) => opt.id === instrumentMode) ?? INSTRUMENT_OPTIONS[0];
   const [selectedChord, setSelectedChord] = useState<{
     name: string;
     voicing?: ChordVoicing;
@@ -71,14 +82,26 @@ export const ChordDictionaryView: React.FC<ChordDictionaryViewProps> = ({
     const q = query.trim().toLowerCase();
     const rootRule = ROOT_FILTERS.find((r) => r.label === selectedRoot);
 
-    return activeApostila.chords
+    const matched = activeApostila.chords
       .filter((voicing) => {
         if (rootRule && !rootRule.match(voicing.name)) return false;
         if (q && !voicing.name.toLowerCase().includes(q)) return false;
         return true;
       })
-      .map((voicing) => ({ name: voicing.name, voicing }));
-  }, [activeApostila, query, selectedRoot]);
+      .map((voicing) => ({
+        name: voicing.name,
+        voicing: instrumentMode === 'guitar' ? voicing : undefined,
+      }));
+
+    if (instrumentMode === 'guitar') return matched;
+
+    const seen = new Set<string>();
+    return matched.filter((item) => {
+      if (seen.has(item.name)) return false;
+      seen.add(item.name);
+      return true;
+    });
+  }, [activeApostila, instrumentMode, query, selectedRoot]);
 
   return (
     <div className="space-y-6 pb-20">
@@ -91,45 +114,47 @@ export const ChordDictionaryView: React.FC<ChordDictionaryViewProps> = ({
           <div>
             <h1 className="text-2xl font-bold tracking-tight">Dicionário de Acordes</h1>
             <p className={`text-sm ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-              Consulte a armação dos acordes no violão ou no teclado
+              Consulte a armação dos acordes em{' '}
+              <span className="font-semibold text-purple-400">
+                {activeInstrumentOption.label}
+              </span>{' '}
+              ({activeInstrumentOption.tuning})
             </p>
           </div>
         </div>
 
         {/* Instrument Toggle */}
         <div
-          className={`inline-flex items-center gap-1 p-1 rounded-2xl border self-start sm:self-auto ${
+          className={`inline-flex flex-wrap items-center gap-1 p-1 rounded-2xl border self-start sm:self-auto ${
             isDark ? 'bg-zinc-900 border-white/10' : 'bg-white border-zinc-200 shadow-xs'
           }`}
         >
-          <button
-            type="button"
-            onClick={() => setIsKeyboard(false)}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
-              !isKeyboard
-                ? 'bg-gradient-to-r from-purple-600 to-violet-600 text-white shadow-xs'
-                : isDark
-                ? 'text-zinc-300 hover:bg-zinc-800'
-                : 'text-zinc-600 hover:bg-zinc-100'
-            }`}
-          >
-            <Guitar className="w-4 h-4" />
-            Violão
-          </button>
-          <button
-            type="button"
-            onClick={() => setIsKeyboard(true)}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
-              isKeyboard
-                ? 'bg-gradient-to-r from-purple-600 to-violet-600 text-white shadow-xs'
-                : isDark
-                ? 'text-zinc-300 hover:bg-zinc-800'
-                : 'text-zinc-600 hover:bg-zinc-100'
-            }`}
-          >
-            <Piano className="w-4 h-4" />
-            Teclado
-          </button>
+          {INSTRUMENT_OPTIONS.map((inst) => {
+            const active = instrumentMode === inst.id;
+            return (
+              <button
+                key={inst.id}
+                type="button"
+                onClick={() => setInstrumentMode(inst.id)}
+                className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
+                  active
+                    ? 'bg-gradient-to-r from-purple-600 to-violet-600 text-white shadow-xs'
+                    : isDark
+                    ? 'text-zinc-300 hover:bg-zinc-800'
+                    : 'text-zinc-600 hover:bg-zinc-100'
+                }`}
+              >
+                {inst.id === 'guitar' ? (
+                  <Guitar className="w-3.5 h-3.5" />
+                ) : inst.id === 'keyboard' ? (
+                  <Piano className="w-3.5 h-3.5" />
+                ) : (
+                  <Music2 className="w-3.5 h-3.5" />
+                )}
+                {inst.shortLabel}
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -290,7 +315,7 @@ export const ChordDictionaryView: React.FC<ChordDictionaryViewProps> = ({
                   type="button"
                   onClick={() => {
                     setSelectedChord(item);
-                    playChordSound(item.name, isKeyboard ? 'keyboard' : 'guitar', item.voicing);
+                    playChordSound(item.name, instrumentMode, item.voicing);
                   }}
                   className={`rounded-2xl border p-3 flex flex-col items-center justify-center transition hover:-translate-y-0.5 cursor-pointer ${
                     isDark
@@ -305,6 +330,7 @@ export const ChordDictionaryView: React.FC<ChordDictionaryViewProps> = ({
                       chordName={item.name}
                       isDark={isDark}
                       size="md"
+                      instrument={instrumentMode}
                       voicingOverride={item.voicing}
                     />
                   )}
@@ -372,6 +398,7 @@ export const ChordDictionaryView: React.FC<ChordDictionaryViewProps> = ({
                 chordName={selectedChord.name}
                 isDark={isDark}
                 size="lg"
+                instrument={instrumentMode}
                 voicingOverride={selectedChord.voicing}
               />
             )}
@@ -380,7 +407,7 @@ export const ChordDictionaryView: React.FC<ChordDictionaryViewProps> = ({
               onClick={() =>
                 playChordSound(
                   selectedChord.name,
-                  isKeyboard ? 'keyboard' : 'guitar',
+                  instrumentMode,
                   selectedChord.voicing
                 )
               }

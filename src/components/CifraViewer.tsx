@@ -71,7 +71,8 @@ export const CifraViewer: React.FC<CifraViewerProps> = ({
   const [showTabsExpanded, setShowTabsExpanded] = useState(false);
 
   const isDark = settings.theme === 'dark';
-  const isKeyboard = settings.instrumentMode === 'keyboard';
+  const instrumentMode = settings.instrumentMode ?? 'guitar';
+  const isKeyboard = instrumentMode === 'keyboard';
   const scrollAccRef = useRef(0);
 
   const preferFlats =
@@ -173,7 +174,7 @@ export const CifraViewer: React.FC<CifraViewerProps> = ({
 
   const openChordWithSound = (chordName: string) => {
     setSelectedChord(chordName);
-    playChordSound(chordName, isKeyboard ? 'keyboard' : 'guitar');
+    playChordSound(chordName, instrumentMode);
   };
 
   const handleChordHover = (chordName: string, el: HTMLElement) => {
@@ -523,9 +524,15 @@ export const CifraViewer: React.FC<CifraViewerProps> = ({
               </p>
             </div>
             <div className="flex items-center gap-2 flex-wrap">
-              {isKeyboard && (
+              {instrumentMode !== 'guitar' && (
                 <span className="px-3 py-1 rounded-xl text-xs font-bold bg-purple-500/20 text-purple-300 border border-purple-500/30">
-                  🎹 Modo Teclado
+                  {instrumentMode === 'keyboard'
+                    ? '🎹 Modo Teclado'
+                    : instrumentMode === 'ukulele'
+                    ? '🏝️ Modo Ukulele'
+                    : instrumentMode === 'cavaquinho'
+                    ? '🎶 Modo Cavaquinho'
+                    : '🎻 Modo Bandolim'}
                 </span>
               )}
               <span
@@ -591,7 +598,7 @@ export const CifraViewer: React.FC<CifraViewerProps> = ({
                   {isKeyboard ? (
                     <PianoChordSVG chordName={chord} isDark={isDark} size="sm" />
                   ) : (
-                    <ChordDiagramSVG chordName={chord} isDark={isDark} size="sm" />
+                    <ChordDiagramSVG chordName={chord} isDark={isDark} size="sm" instrument={instrumentMode} />
                   )}
                 </button>
               ))}
@@ -816,11 +823,11 @@ export const CifraViewer: React.FC<CifraViewerProps> = ({
             {isKeyboard ? (
               <PianoChordSVG chordName={selectedChord} isDark={isDark} size="lg" />
             ) : (
-              <ChordDiagramSVG chordName={selectedChord} isDark={isDark} size="lg" />
+              <ChordDiagramSVG chordName={selectedChord} isDark={isDark} size="lg" instrument={instrumentMode} />
             )}
             <button
               type="button"
-              onClick={() => playChordSound(selectedChord, isKeyboard ? 'keyboard' : 'guitar')}
+              onClick={() => playChordSound(selectedChord, instrumentMode)}
               className="mt-3 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-500 hover:to-violet-500 text-white text-xs font-bold shadow-sm transition cursor-pointer"
             >
               <Volume2 className="w-4 h-4" />
@@ -850,7 +857,7 @@ export const CifraViewer: React.FC<CifraViewerProps> = ({
           {isKeyboard ? (
             <PianoChordSVG chordName={hoveredChord.name} isDark={isDark} size="md" />
           ) : (
-            <ChordDiagramSVG chordName={hoveredChord.name} isDark={isDark} size="md" />
+            <ChordDiagramSVG chordName={hoveredChord.name} isDark={isDark} size="md" instrument={instrumentMode} />
           )}
         </div>
       )}

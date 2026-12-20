@@ -1,12 +1,13 @@
 import React from 'react';
-import type { ChordVoicing } from '../types/cifra';
-import { getChordVoicing } from '../utils/chordDiagrams';
+import type { ChordVoicing, InstrumentMode } from '../types/cifra';
+import { getInstrumentChordVoicing } from '../utils/instrumentChords';
 
 interface ChordDiagramSVGProps {
   chordName: string;
   isDark: boolean;
   size?: 'sm' | 'md' | 'lg';
   voicingOverride?: ChordVoicing;
+  instrument?: InstrumentMode;
 }
 
 export const ChordDiagramSVG: React.FC<ChordDiagramSVGProps> = ({
@@ -14,8 +15,9 @@ export const ChordDiagramSVG: React.FC<ChordDiagramSVGProps> = ({
   isDark,
   size = 'md',
   voicingOverride,
+  instrument = 'guitar',
 }) => {
-  const voicing = voicingOverride ?? getChordVoicing(chordName);
+  const voicing = voicingOverride ?? getInstrumentChordVoicing(chordName, instrument);
 
   const dims =
     size === 'sm'
@@ -38,14 +40,15 @@ export const ChordDiagramSVG: React.FC<ChordDiagramSVGProps> = ({
     );
   }
 
+  const stringCount = Math.max(4, voicing.frets.length);
   const numFrets = 5;
-  const padLeft = 20;
-  const padRight = 12;
+  const padLeft = stringCount === 4 ? 26 : 20;
+  const padRight = stringCount === 4 ? 18 : 12;
   const padTop = 26;
   const padBottom = 10;
   const gridW = 100 - padLeft - padRight;
   const gridH = 120 - padTop - padBottom;
-  const stringSpacing = gridW / 5;
+  const stringSpacing = gridW / Math.max(1, stringCount - 1);
   const fretSpacing = gridH / numFrets;
 
   const strokeColor = isDark ? '#3f3f46' : '#cbd5e1';
@@ -120,7 +123,7 @@ export const ChordDiagramSVG: React.FC<ChordDiagramSVGProps> = ({
         })}
 
         {/* Vertical String Lines */}
-        {Array.from({ length: 6 }).map((_, sIdx) => {
+        {Array.from({ length: stringCount }).map((_, sIdx) => {
           const x = padLeft + sIdx * stringSpacing;
           return (
             <line
@@ -130,7 +133,7 @@ export const ChordDiagramSVG: React.FC<ChordDiagramSVGProps> = ({
               x2={x}
               y2={padTop + gridH}
               stroke={strokeColor}
-              strokeWidth={sIdx < 3 ? '1.3' : '1'}
+              strokeWidth={stringCount === 6 && sIdx < 3 ? '1.3' : '1'}
             />
           );
         })}
@@ -142,7 +145,9 @@ export const ChordDiagramSVG: React.FC<ChordDiagramSVGProps> = ({
           const y = padTop + (relFret - 0.5) * fretSpacing;
           // Find leftmost and rightmost string pressed at or above barreFret
           const firstIdx = voicing.frets.findIndex((f) => f !== 'x' && f >= barreFret);
-          const lastIdx = 5 - [...voicing.frets].reverse().findIndex((f) => f !== 'x' && f >= barreFret);
+          const lastIdx =
+            (stringCount - 1) -
+            [...voicing.frets].reverse().findIndex((f) => f !== 'x' && f >= barreFret);
           if (firstIdx < 0 || lastIdx <= firstIdx) return null;
           const x1 = padLeft + firstIdx * stringSpacing;
           const x2 = padLeft + lastIdx * stringSpacing;
