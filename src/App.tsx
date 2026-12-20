@@ -557,9 +557,9 @@ export function App() {
               <Guitar className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
             </div>
             <span className="font-display font-extrabold text-[15px] sm:text-lg tracking-tight whitespace-nowrap">
-              Cifra{' '}
+              Toca{' '}
               <span className="bg-gradient-to-r from-purple-400 to-fuchsia-400 bg-clip-text text-transparent">
-                no Bolso
+                Fácil
               </span>
             </span>
           </button>

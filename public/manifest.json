@@ -1,6 +1,6 @@
 {
-  "name": "Cifra no Bolso",
-  "short_name": "Cifra no Bolso",
+  "name": "Toca Fácil",
+  "short_name": "Toca Fácil",
   "description": "App de cifras, repertórios, transposição de tom e modo palco para músicos.",
   "start_url": "/",
   "display": "standalone",

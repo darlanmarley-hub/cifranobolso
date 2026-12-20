@@ -29,7 +29,7 @@ export const SettingsBackupModal: React.FC<SettingsBackupModalProps> = ({
 
   const handleExport = () => {
     const payload = {
-      app: 'Cifra no Bolso',
+      app: 'Toca Fácil',
       version: 1,
       exportedAt: new Date().toISOString(),
       songs,
@@ -39,7 +39,7 @@ export const SettingsBackupModal: React.FC<SettingsBackupModalProps> = ({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `cifra-no-bolso-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `toca-facil-backup-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
   };
