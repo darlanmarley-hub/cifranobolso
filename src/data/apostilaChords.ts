@@ -310,4 +310,27 @@ export const APOSTILA_SECTIONS: ApostilaSection[] = [
       '1, 5, 1, 4, 5  (G → D → G → C → D)',
     ],
   },
+  {
+    id: 'apostila-2-6',
+    label: 'Campo harmônico de A (lá maior)',
+    description: 'Acordes do campo harmônico de A (graus 1 a 7) e progressões para treino',
+    chords: [
+      { name: 'A', frets: ['x', 0, 2, 2, 2, 0], fingers: [0, 0, 1, 2, 3, 0], baseFret: 1 },
+      { name: 'Bm', frets: ['x', 2, 4, 4, 3, 'x'], fingers: [0, 1, 3, 4, 2, 0], baseFret: 1 },
+      { name: 'C#m', frets: ['x', 4, 6, 6, 5, 'x'], fingers: [0, 1, 3, 4, 2, 0], baseFret: 3 },
+      { name: 'D', frets: ['x', 'x', 0, 2, 3, 2], fingers: [0, 0, 0, 1, 3, 2], baseFret: 1 },
+      { name: 'E', frets: [0, 2, 2, 1, 0, 0], fingers: [0, 2, 3, 1, 0, 0], baseFret: 1 },
+      { name: 'F#m', frets: [2, 'x', 'x', 2, 2, 2], fingers: [1, 0, 0, 2, 3, 4], baseFret: 1 },
+      { name: 'G#dim', frets: [4, 'x', 'x', 4, 3, 4], fingers: [2, 0, 0, 3, 1, 4], baseFret: 3 },
+    ],
+    progressions: [
+      '1, 4, 5  (A → D → E)',
+      '1, 6, 4, 5  (A → F#m → D → E)',
+      '1, 5, 4, 5  (A → E → D → E)',
+      '1, 4, 2, 5  (A → D → Bm → E)',
+      '1, 7, 6, 4, 5  (A → G#dim → F#m → D → E)',
+      '1, 3, 6, 5  (A → C#m → F#m → E)',
+      '1, 5, 1, 4, 5  (A → E → A → D → E)',
+    ],
+  },
 ];
