@@ -606,7 +606,7 @@ export function App() {
 
               {showDictionaryMenu && (
                 <div
-                  className={`absolute left-0 mt-2 w-72 rounded-2xl border p-2 z-50 shadow-2xl space-y-1 ${
+                  className={`absolute left-0 mt-2 w-72 max-h-[65vh] overflow-y-auto rounded-2xl border p-2 z-50 shadow-2xl space-y-1 ${
                     isDark ? 'bg-zinc-950 border-purple-500/30' : 'bg-white border-zinc-200'
                   }`}
                 >
@@ -854,7 +854,6 @@ export function App() {
             isDark={isDark}
             defaultKeyboard={settings.instrumentMode === 'keyboard'}
             selectedCategory={dictionaryCategory}
-            onSelectCategory={setDictionaryCategory}
           />
         )}
         {activeView === 'profile' && (
@@ -919,7 +918,7 @@ export function App() {
 
             {showMobileDictionaryMenu && (
               <div
-                className={`absolute bottom-full mb-3 left-1/2 -translate-x-1/2 w-64 rounded-2xl border p-2 z-50 shadow-2xl space-y-1 ${
+                className={`absolute bottom-full mb-3 left-1/2 -translate-x-1/2 w-64 max-h-[60vh] overflow-y-auto rounded-2xl border p-2 z-50 shadow-2xl space-y-1 ${
                   isDark ? 'bg-zinc-950 border-purple-500/30' : 'bg-white border-zinc-200'
                 }`}
               >
