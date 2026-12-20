@@ -178,25 +178,90 @@ function buildEventsFromTimedChords(
   return events;
 }
 
-function playCountInClick(accent: boolean) {
+let sharedDrumCtx: AudioContext | null = null;
+
+function getDrumAudioContext(): AudioContext | null {
   const AudioCtx =
     window.AudioContext ||
     (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-  if (!AudioCtx) return;
+  if (!AudioCtx) return null;
+  if (!sharedDrumCtx || sharedDrumCtx.state === 'closed') {
+    sharedDrumCtx = new AudioCtx();
+  }
+  if (sharedDrumCtx.state === 'suspended') {
+    sharedDrumCtx.resume().catch(() => {});
+  }
+  return sharedDrumCtx;
+}
+
+/**
+ * Synthesizes a realistic drum kit count-in / anacrusis intro:
+ * - Drumstick click (baqueta) on every beat
+ * - Kick drum (bumbo) on beats 1 and 3
+ * - Snare rim/brush (caixa) on beats 2 and 4
+ * - Open hi-hat (chimbal) on the final pickup beat before the song drops
+ */
+function playDrumIntroBeat(beatNum: number, isFinalBeat: boolean) {
+  const ctx = getDrumAudioContext();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+
   try {
-    const ctx = new AudioCtx();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(accent ? 1280 : 880, ctx.currentTime);
-    osc.frequency.exponentialRampToValueAtTime(accent ? 760 : 520, ctx.currentTime + 0.05);
-    gain.gain.setValueAtTime(accent ? 0.35 : 0.22, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.06);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start();
-    osc.stop(ctx.currentTime + 0.07);
-    setTimeout(() => ctx.close().catch(() => {}), 150);
+    // 1. Wooden drumstick click (baqueta)
+    const stickOsc = ctx.createOscillator();
+    const stickGain = ctx.createGain();
+    stickOsc.type = 'triangle';
+    stickOsc.frequency.setValueAtTime(beatNum === 1 ? 1480 : 1180, now);
+    stickOsc.frequency.exponentialRampToValueAtTime(580, now + 0.035);
+    stickGain.gain.setValueAtTime(beatNum === 1 ? 0.34 : 0.24, now);
+    stickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+    stickOsc.connect(stickGain);
+    stickGain.connect(ctx.destination);
+    stickOsc.start(now);
+    stickOsc.stop(now + 0.05);
+
+    // 2. Kick drum (bumbo) on beats 1 & 3
+    if (beatNum === 1 || beatNum === 3) {
+      const kickOsc = ctx.createOscillator();
+      const kickGain = ctx.createGain();
+      kickOsc.type = 'sine';
+      kickOsc.frequency.setValueAtTime(135, now);
+      kickOsc.frequency.exponentialRampToValueAtTime(42, now + 0.14);
+      kickGain.gain.setValueAtTime(0.55, now);
+      kickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+      kickOsc.connect(kickGain);
+      kickGain.connect(ctx.destination);
+      kickOsc.start(now);
+      kickOsc.stop(now + 0.19);
+    }
+
+    // 3. Snare / Rim + Hi-hat noise on beats 2 & 4 (and open hat on final beat)
+    const bufferSize = Math.floor(ctx.sampleRate * (isFinalBeat ? 0.22 : 0.09));
+    const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const data = noiseBuffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      data[i] = Math.random() * 2 - 1;
+    }
+
+    const noise = ctx.createBufferSource();
+    noise.buffer = noiseBuffer;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = beatNum === 2 || beatNum === 4 ? 'bandpass' : 'highpass';
+    filter.frequency.setValueAtTime(
+      isFinalBeat ? 5200 : beatNum === 2 || beatNum === 4 ? 1800 : 6500,
+      now
+    );
+
+    const noiseGain = ctx.createGain();
+    const vol = isFinalBeat ? 0.28 : beatNum === 2 || beatNum === 4 ? 0.22 : 0.09;
+    noiseGain.gain.setValueAtTime(vol, now);
+    noiseGain.gain.exponentialRampToValueAtTime(0.001, now + (isFinalBeat ? 0.21 : 0.08));
+
+    noise.connect(filter);
+    filter.connect(noiseGain);
+    noiseGain.connect(ctx.destination);
+    noise.start(now);
   } catch {
     // ignore audio context restrictions
   }
@@ -675,7 +740,7 @@ export const SyncPlayerView: React.FC<SyncPlayerViewProps> = ({
         ? beatsPerBar - anacrusisBeats + (step - beatsPerBar)
         : step;
 
-      playCountInClick(displayBeat === 1);
+      playDrumIntroBeat(displayBeat, step === totalCountBeats);
       setCountInState({
         beat: displayBeat,
         total: beatsPerBar,
@@ -1138,8 +1203,8 @@ export const SyncPlayerView: React.FC<SyncPlayerViewProps> = ({
               >
                 {countInState
                   ? countInState.isAnacrusis
-                    ? `Anacruse (Entrada) • Tempo ${countInState.beat}/${countInState.total}`
-                    : `Contagem Prévia • Tempo ${countInState.beat}/${countInState.total}`
+                    ? `Anacruse de Bateria • Tempo ${countInState.beat}/${countInState.total}`
+                    : `Introdução de Bateria (Anacruse) • Tempo ${countInState.beat}/${countInState.total}`
                   : `Compasso ${currentBar} • Tempo ${currentBeatInBar}/${beatsPerBar}`}
               </span>
               <div className="flex items-center gap-2 mt-1.5">
