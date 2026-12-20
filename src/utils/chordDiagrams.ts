@@ -157,7 +157,8 @@ export type ChordCategoryId =
   | 'apostila-formatos-f'
   | 'apostila-formatos-g'
   | 'apostila-formatos-a'
-  | 'apostila-formatos-b';
+  | 'apostila-formatos-b'
+  | 'apostila-formatos-cm';
 
 export const CHORD_CATEGORIES: Array<{
   id: ChordCategoryId;
@@ -363,6 +364,11 @@ export const CHORD_CATEGORIES: Array<{
     id: 'apostila-formatos-b',
     label: 'Formatos do acorde B (si maior)',
     description: 'Diferentes formas e posições para montar o acorde B',
+  },
+  {
+    id: 'apostila-formatos-cm',
+    label: 'Formatos do acorde Cm (dó menor)',
+    description: 'Diferentes formas e posições para montar o acorde Cm',
   },
 ];
 
