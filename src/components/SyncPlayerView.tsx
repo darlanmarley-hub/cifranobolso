@@ -24,6 +24,7 @@ import type { InstrumentMode, Song } from '../types/cifra';
 import { analyzeAudioTimeline, type SyncChordEvent } from '../utils/audioAnalyzer';
 import { playChordSound } from '../utils/chordAudio';
 import { isChordLine, isValidChord, transposeChord } from '../utils/chords';
+import { getPianoChordKeys } from '../utils/pianoChords';
 import { ChordDiagramSVG } from './ChordDiagramSVG';
 import { PianoChordSVG } from './PianoChordSVG';
 
@@ -535,14 +536,57 @@ export const SyncPlayerView: React.FC<SyncPlayerViewProps> = ({
     return { deltaSec, beatsLeft, pct };
   }, [nextEvent, currentEvent, currentTime, syncOffsetSec, beatSec]);
 
-  // Smoothly keep the playhead track centered on currentTime
-  const PX_PER_SEC = 56;
-  const trackOffsetPx = useMemo(() => {
-    return Math.max(0, (currentTime - syncOffsetSec) * PX_PER_SEC);
-  }, [currentTime, syncOffsetSec]);
-
   const displayChord = (raw: string) =>
     transposeSteps === 0 ? raw : transposeChord(raw, transposeSteps, false);
+
+  const BEAT_WIDTH = 68;
+  const currentGlobalBeat = Math.floor(totalBeatsElapsed);
+
+  const beatCells = useMemo(() => {
+    if (!session) return [];
+    const totalBeats = Math.max(
+      beatsPerBar * 8,
+      Math.ceil(Math.max(60, session.durationSec) / beatSec)
+    );
+    const chordAtBeat = new Map<number, string>();
+    for (const ev of events) {
+      const g = Math.max(0, Math.round(ev.timeSec / beatSec));
+      if (!chordAtBeat.has(g)) {
+        chordAtBeat.set(g, ev.chord);
+      }
+    }
+
+    const cells: Array<{
+      globalBeat: number;
+      barIndex: number;
+      beatInBar: number;
+      timeSec: number;
+      chord?: string;
+      notesLabel?: string;
+    }> = [];
+
+    for (let g = 0; g < totalBeats; g++) {
+      const rawChord = chordAtBeat.get(g);
+      const shownChord = rawChord ? displayChord(rawChord) : undefined;
+      const notesLabel = shownChord
+        ? getPianoChordKeys(shownChord)?.noteNames.slice(0, 3).join(' ') ?? ''
+        : undefined;
+      cells.push({
+        globalBeat: g,
+        barIndex: Math.floor(g / beatsPerBar) + 1,
+        beatInBar: (g % beatsPerBar) + 1,
+        timeSec: g * beatSec,
+        chord: shownChord,
+        notesLabel,
+      });
+    }
+    return cells;
+  }, [session, events, beatsPerBar, beatSec, transposeSteps]);
+
+  const trackOffsetPx = useMemo(() => {
+    const anaOffset = anacrusisBeats * BEAT_WIDTH;
+    return Math.max(0, anaOffset + totalBeatsElapsed * BEAT_WIDTH);
+  }, [totalBeatsElapsed, anacrusisBeats]);
 
   const handleAudioFile = async (file: File) => {
     setErrorMsg(null);
@@ -1334,95 +1378,119 @@ export const SyncPlayerView: React.FC<SyncPlayerViewProps> = ({
           </span>
         </div>
 
-        {/* Scrolling Track Viewport with Center Playhead */}
+        {/* Scrolling Beat-by-Beat Chorda Grid with Playhead */}
         <div
           ref={trackContainerRef}
           className={`relative h-32 rounded-2xl border overflow-hidden select-none ${
-            isDark ? 'bg-zinc-900/90 border-white/10' : 'bg-slate-50 border-zinc-200'
+            isDark ? 'bg-zinc-900/90 border-white/10' : 'bg-white border-zinc-200'
           }`}
         >
           {/* Fixed Playhead Line */}
-          <div className="absolute top-0 bottom-0 left-1/3 w-0.5 bg-gradient-to-b from-fuchsia-400 via-purple-500 to-fuchsia-400 z-20 shadow-[0_0_12px_rgba(168,85,247,0.9)]">
-            <div className="w-3 h-3 -ml-[5px] -mt-0.5 rounded-full bg-fuchsia-400 shadow-md" />
-          </div>
+          <div className="absolute top-0 bottom-0 left-1/3 w-0.5 bg-purple-500 z-20 shadow-[0_0_10px_rgba(168,85,247,0.85)]" />
 
           {/* Moving Track */}
           <div
             className="absolute top-0 bottom-0 left-1/3 flex items-stretch will-change-transform"
             style={{ transform: `translate3d(-${trackOffsetPx}px, 0, 0)` }}
           >
-            {anacrusisBeats > 0 && (
-              <div
-                style={{ width: `${Math.max(56, anacrusisBeats * beatSec * PX_PER_SEC)}px` }}
-                className="shrink-0 border-r border-amber-500/40 bg-amber-500/15 px-2 py-2 flex flex-col justify-between"
-              >
-                <span className="text-[10px] font-mono-cifra font-bold text-amber-400">
-                  Ana.
-                </span>
-                <div className="px-2 py-1 rounded-lg bg-amber-500/20 text-amber-300 text-center font-mono-cifra font-bold text-xs">
-                  Entrada
-                </div>
-                <div className="flex items-center justify-around text-[10px] font-mono-cifra text-amber-300 font-bold">
-                  {Array.from({ length: anacrusisBeats }).map((_, i) => (
-                    <span key={i}>{beatsPerBar - anacrusisBeats + i + 1}</span>
-                  ))}
-                </div>
-              </div>
-            )}
-            {events.map((ev, idx) => {
-              const widthPx = Math.max(72, ev.durationSec * PX_PER_SEC);
-              const active = idx === activeIndex;
-              const passed = idx < activeIndex;
-              return (
+            {anacrusisBeats > 0 &&
+              Array.from({ length: anacrusisBeats }).map((_, i) => (
                 <div
-                  key={ev.id}
-                  onClick={() => seekTo(ev.timeSec + syncOffsetSec)}
-                  style={{ width: `${widthPx}px` }}
-                  className={`shrink-0 border-r px-2.5 py-2 flex flex-col justify-between cursor-pointer transition-colors ${
-                    isDark ? 'border-white/10' : 'border-zinc-200'
-                  } ${
-                    active
-                      ? 'bg-purple-600/25'
-                      : passed
-                      ? 'opacity-45'
-                      : 'hover:bg-purple-500/10'
+                  key={`ana-${i}`}
+                  style={{ width: `${BEAT_WIDTH}px` }}
+                  className={`shrink-0 border-r flex flex-col pt-5 px-1.5 pb-1.5 ${
+                    isDark ? 'border-white/10 bg-amber-500/10' : 'border-zinc-200 bg-amber-50'
                   }`}
                 >
-                  {/* Top: Measure Number & Time */}
-                  <div className="flex items-center justify-between text-[10px] font-mono-cifra">
-                    <span className={active ? 'text-purple-300 font-bold' : 'text-zinc-400'}>
-                      C{idx + 1}
+                  <div className="flex-1 rounded-lg p-1.5 flex flex-col justify-between bg-amber-500/15">
+                    <span className="text-[10px] font-mono-cifra font-bold text-amber-400">
+                      {beatsPerBar - anacrusisBeats + i + 1}
                     </span>
-                    <span className="text-zinc-500">{formatTime(ev.timeSec + syncOffsetSec)}</span>
+                    <span className="text-[10px] font-bold text-amber-400 text-center">
+                      {i === 0 ? 'Ana.' : ''}
+                    </span>
+                    <span className="h-3" />
                   </div>
+                </div>
+              ))}
 
-                  {/* Middle: Chord Pill */}
+            {beatCells.map((cell) => {
+              const isCurrentBeat =
+                !countInState && cell.globalBeat === currentGlobalBeat;
+              const isCurrentBar = cell.barIndex === currentBar;
+
+              return (
+                <div
+                  key={cell.globalBeat}
+                  onClick={() => seekTo(cell.timeSec + syncOffsetSec)}
+                  style={{ width: `${BEAT_WIDTH}px` }}
+                  className={`relative shrink-0 border-r pt-5 px-1 pb-1.5 cursor-pointer flex flex-col ${
+                    isDark ? 'border-white/10' : 'border-zinc-200/80'
+                  }`}
+                >
+                  {/* Measure Number above Beat 1 */}
+                  {cell.beatInBar === 1 && (
+                    <span
+                      className={`absolute top-1 left-1.5 text-[10px] font-mono-cifra font-bold ${
+                        isCurrentBar
+                          ? 'text-purple-500'
+                          : isDark
+                          ? 'text-zinc-500'
+                          : 'text-zinc-400'
+                      }`}
+                    >
+                      {cell.barIndex}
+                    </span>
+                  )}
+
+                  {/* Beat Square */}
                   <div
-                    className={`px-2.5 py-1.5 rounded-xl text-center font-mono-cifra font-extrabold text-base truncate ${
-                      active
-                        ? 'bg-gradient-to-r from-purple-600 to-fuchsia-600 text-white shadow-md shadow-purple-500/30'
+                    className={`flex-1 rounded-lg px-1.5 py-1 flex flex-col justify-between transition-colors ${
+                      isCurrentBeat
+                        ? 'bg-purple-600 text-white shadow-md shadow-purple-500/30'
+                        : cell.chord
+                        ? isDark
+                          ? 'bg-zinc-800/90 text-zinc-100 hover:bg-zinc-800'
+                          : 'bg-zinc-100 text-zinc-900 hover:bg-zinc-200/70'
                         : isDark
-                        ? 'bg-zinc-800 text-zinc-100'
-                        : 'bg-white text-zinc-900 border border-zinc-200'
+                        ? 'bg-transparent text-zinc-600 hover:bg-white/5'
+                        : 'bg-transparent text-zinc-400 hover:bg-zinc-50'
                     }`}
                   >
-                    {displayChord(ev.chord)}
-                  </div>
+                    <span
+                      className={`text-[10px] font-mono-cifra leading-none ${
+                        isCurrentBeat
+                          ? 'text-purple-100 font-bold'
+                          : isDark
+                          ? 'text-zinc-500'
+                          : 'text-zinc-400'
+                      }`}
+                    >
+                      {cell.beatInBar}
+                    </span>
 
-                  {/* Bottom: Beat Numbers 1 2 3 4 */}
-                  <div className="flex items-center justify-between px-1 text-[10px] font-mono-cifra text-zinc-500">
-                    {Array.from({ length: beatsPerBar }).map((_, b) => (
-                      <span
-                        key={b}
-                        className={
-                          active && b + 1 === currentBeatInBar
-                            ? 'text-fuchsia-400 font-extrabold scale-125'
-                            : ''
-                        }
-                      >
-                        {b + 1}
-                      </span>
-                    ))}
+                    {cell.chord ? (
+                      <div className="text-center my-auto">
+                        <p className="text-sm font-extrabold font-mono-cifra leading-tight truncate">
+                          {cell.chord}
+                        </p>
+                        {cell.notesLabel && (
+                          <p
+                            className={`text-[9px] font-mono-cifra tracking-wider mt-0.5 truncate ${
+                              isCurrentBeat
+                                ? 'text-purple-100'
+                                : isDark
+                                ? 'text-zinc-400'
+                                : 'text-zinc-500'
+                            }`}
+                          >
+                            {cell.notesLabel}
+                          </p>
+                        )}
+                      </div>
+                    ) : (
+                      <span className="h-3" />
+                    )}
                   </div>
                 </div>
               );
