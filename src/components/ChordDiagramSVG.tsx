@@ -1,18 +1,21 @@
 import React from 'react';
+import type { ChordVoicing } from '../types/cifra';
 import { getChordVoicing } from '../utils/chordDiagrams';
 
 interface ChordDiagramSVGProps {
   chordName: string;
   isDark: boolean;
   size?: 'sm' | 'md' | 'lg';
+  voicingOverride?: ChordVoicing;
 }
 
 export const ChordDiagramSVG: React.FC<ChordDiagramSVGProps> = ({
   chordName,
   isDark,
   size = 'md',
+  voicingOverride,
 }) => {
-  const voicing = getChordVoicing(chordName);
+  const voicing = voicingOverride ?? getChordVoicing(chordName);
 
   const dims =
     size === 'sm'

@@ -1,5 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { BookOpen, Guitar, Piano, Search, X } from 'lucide-react';
+import { APOSTILA_SECTIONS } from '../data/apostilaChords';
+import type { ChordVoicing } from '../types/cifra';
 import {
   CHORD_CATEGORIES,
   getAllDictionaryChordNames,
@@ -41,13 +43,31 @@ export const ChordDictionaryView: React.FC<ChordDictionaryViewProps> = ({
   const [query, setQuery] = useState('');
   const [selectedRoot, setSelectedRoot] = useState('Todos');
   const [isKeyboard, setIsKeyboard] = useState(defaultKeyboard);
-  const [selectedChord, setSelectedChord] = useState<string | null>(null);
+  const [selectedChord, setSelectedChord] = useState<{
+    name: string;
+    voicing?: ChordVoicing;
+  } | null>(null);
 
   const allChords = useMemo(() => getAllDictionaryChordNames(), []);
+  const activeApostila = useMemo(
+    () => APOSTILA_SECTIONS.find((s) => s.id === selectedCategory) ?? null,
+    [selectedCategory]
+  );
 
-  const filteredChords = useMemo(() => {
+  const filteredItems = useMemo(() => {
     const q = query.trim().toLowerCase();
     const rootRule = ROOT_FILTERS.find((r) => r.label === selectedRoot);
+
+    if (activeApostila) {
+      return activeApostila.chords
+        .filter((voicing) => {
+          if (rootRule && !rootRule.match(voicing.name)) return false;
+          if (q && !voicing.name.toLowerCase().includes(q)) return false;
+          return true;
+        })
+        .map((voicing) => ({ name: voicing.name, voicing }));
+    }
+
     const list = allChords.filter((chord) => {
       if (!matchesChordCategory(chord, selectedCategory)) return false;
       if (rootRule && !rootRule.match(chord)) return false;
@@ -59,11 +79,11 @@ export const ChordDictionaryView: React.FC<ChordDictionaryViewProps> = ({
     const exactMatch = allChords.some((c) => c.toLowerCase() === q);
     if (q && !exactMatch && /^[a-g](#|b)?/i.test(query.trim())) {
       const normalized = query.trim().charAt(0).toUpperCase() + query.trim().slice(1);
-      return [normalized, ...list];
+      return [normalized, ...list].map((name) => ({ name, voicing: undefined }));
     }
 
-    return list;
-  }, [allChords, query, selectedRoot, selectedCategory]);
+    return list.map((name) => ({ name, voicing: undefined }));
+  }, [allChords, activeApostila, query, selectedRoot, selectedCategory]);
 
   return (
     <div className="space-y-6 pb-20">
@@ -181,8 +201,24 @@ export const ChordDictionaryView: React.FC<ChordDictionaryViewProps> = ({
         </div>
       </div>
 
+      {/* Active Apostila Subtitle */}
+      {activeApostila && (
+        <div
+          className={`rounded-2xl border px-4 py-3 ${
+            isDark
+              ? 'bg-purple-500/10 border-purple-500/25 text-purple-200'
+              : 'bg-purple-50 border-purple-200 text-purple-900'
+          }`}
+        >
+          <p className="text-sm font-bold">{activeApostila.label}</p>
+          <p className={`text-xs mt-0.5 ${isDark ? 'text-purple-300/80' : 'text-purple-700'}`}>
+            {activeApostila.description}
+          </p>
+        </div>
+      )}
+
       {/* Chords Grid */}
-      {filteredChords.length === 0 ? (
+      {filteredItems.length === 0 ? (
         <div
           className={`rounded-2xl border p-10 text-center ${
             isDark ? 'bg-zinc-950/70 border-white/10' : 'bg-white border-zinc-200'
@@ -195,11 +231,11 @@ export const ChordDictionaryView: React.FC<ChordDictionaryViewProps> = ({
         </div>
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
-          {filteredChords.map((chord) => (
+          {filteredItems.map((item) => (
             <button
-              key={chord}
+              key={item.name}
               type="button"
-              onClick={() => setSelectedChord(chord)}
+              onClick={() => setSelectedChord(item)}
               className={`rounded-2xl border p-3 flex flex-col items-center justify-center transition hover:-translate-y-0.5 cursor-pointer ${
                 isDark
                   ? 'bg-zinc-950/80 border-white/10 hover:border-purple-500/60 hover:bg-zinc-900'
@@ -207,9 +243,14 @@ export const ChordDictionaryView: React.FC<ChordDictionaryViewProps> = ({
               }`}
             >
               {isKeyboard ? (
-                <PianoChordSVG chordName={chord} isDark={isDark} size="md" />
+                <PianoChordSVG chordName={item.name} isDark={isDark} size="md" />
               ) : (
-                <ChordDiagramSVG chordName={chord} isDark={isDark} size="md" />
+                <ChordDiagramSVG
+                  chordName={item.name}
+                  isDark={isDark}
+                  size="md"
+                  voicingOverride={item.voicing}
+                />
               )}
             </button>
           ))}
@@ -236,9 +277,14 @@ export const ChordDictionaryView: React.FC<ChordDictionaryViewProps> = ({
               <X className="w-4 h-4" />
             </button>
             {isKeyboard ? (
-              <PianoChordSVG chordName={selectedChord} isDark={isDark} size="lg" />
+              <PianoChordSVG chordName={selectedChord.name} isDark={isDark} size="lg" />
             ) : (
-              <ChordDiagramSVG chordName={selectedChord} isDark={isDark} size="lg" />
+              <ChordDiagramSVG
+                chordName={selectedChord.name}
+                isDark={isDark}
+                size="lg"
+                voicingOverride={selectedChord.voicing}
+              />
             )}
             <p className="text-xs text-slate-400 mt-2">Toque fora para fechar</p>
           </div>

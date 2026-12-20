@@ -1,0 +1,32 @@
+import type { ChordVoicing } from '../types/cifra';
+
+export interface ApostilaSection {
+  id: string;
+  label: string;
+  description: string;
+  chords: ChordVoicing[];
+}
+
+export const APOSTILA_SECTIONS: ApostilaSection[] = [
+  {
+    id: 'apostila-1-1',
+    label: '1.1 - Naturais sem pestana',
+    description: 'Acordes maiores e menores, naturais, sem # ou b e sem pestana',
+    chords: [
+      { name: 'C', frets: ['x', 3, 2, 0, 1, 0], fingers: [0, 3, 2, 0, 1, 0], baseFret: 1 },
+      { name: 'D', frets: ['x', 'x', 0, 2, 3, 2], fingers: [0, 0, 0, 1, 3, 2], baseFret: 1 },
+      { name: 'E', frets: [0, 2, 2, 1, 0, 0], fingers: [0, 2, 3, 1, 0, 0], baseFret: 1 },
+      { name: 'F', frets: [1, 'x', 'x', 2, 1, 1], fingers: [1, 0, 0, 4, 2, 3], baseFret: 1 },
+      { name: 'G', frets: [3, 2, 0, 0, 0, 3], fingers: [2, 1, 0, 0, 0, 4], baseFret: 1 },
+      { name: 'A', frets: ['x', 0, 2, 2, 2, 0], fingers: [0, 0, 1, 2, 3, 0], baseFret: 1 },
+      { name: 'B', frets: ['x', 2, 4, 4, 4, 'x'], fingers: [0, 1, 2, 3, 4, 0], baseFret: 1 },
+      { name: 'Cm', frets: ['x', 3, 5, 5, 4, 'x'], fingers: [0, 1, 3, 4, 2, 0], baseFret: 3 },
+      { name: 'Dm', frets: ['x', 'x', 0, 2, 3, 1], fingers: [0, 0, 0, 2, 3, 1], baseFret: 1 },
+      { name: 'Em', frets: [0, 2, 2, 0, 0, 0], fingers: [0, 2, 3, 0, 0, 0], baseFret: 1 },
+      { name: 'Fm', frets: [1, 'x', 'x', 1, 1, 1], fingers: [1, 0, 0, 2, 3, 4], baseFret: 1 },
+      { name: 'Gm', frets: [3, 'x', 0, 3, 3, 3], fingers: [1, 0, 0, 2, 3, 4], baseFret: 1 },
+      { name: 'Am', frets: ['x', 0, 2, 2, 1, 0], fingers: [0, 0, 2, 3, 1, 0], baseFret: 1 },
+      { name: 'Bm', frets: ['x', 2, 4, 4, 3, 'x'], fingers: [0, 1, 3, 4, 2, 0], baseFret: 2 },
+    ],
+  },
+];

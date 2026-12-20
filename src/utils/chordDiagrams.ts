@@ -119,6 +119,7 @@ const ENHARMONIC_ALIASES: Record<string, string> = {
 
 export type ChordCategoryId =
   | 'all'
+  | 'apostila-1-1'
   | 'triads'
   | 'sevenths'
   | 'extensions'
@@ -131,6 +132,11 @@ export const CHORD_CATEGORIES: Array<{
   description: string;
 }> = [
   { id: 'all', label: 'Todos os Acordes', description: 'Lista completa do dicionário' },
+  {
+    id: 'apostila-1-1',
+    label: '1.1 - Naturais sem pestana',
+    description: 'Acordes maiores e menores, naturais, sem # ou b e sem pestana',
+  },
   { id: 'triads', label: 'Maiores e Menores', description: 'Tríades naturais, sustenidos e bemóis' },
   { id: 'sevenths', label: 'Com Sétima (7 / 7M / m7)', description: 'Sétima dominante, maior e menor' },
   { id: 'extensions', label: '9ª, 4ª, 6ª e Tensões', description: 'add9, 9, sus4, 6, 11, 13' },
