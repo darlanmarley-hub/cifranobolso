@@ -37,6 +37,7 @@ export interface ApostilaSection {
   label: string;
   description: string;
   chords: ChordVoicing[];
+  progressions?: string[];
 }
 
 export const APOSTILA_SECTIONS: ApostilaSection[] = [
@@ -192,6 +193,29 @@ export const APOSTILA_SECTIONS: ApostilaSection[] = [
       { name: 'G5', frets: [3, 5, 5, 'x', 'x', 'x'], fingers: [1, 3, 4, 0, 0, 0], baseFret: 2 },
       { name: 'A5', frets: [5, 7, 7, 'x', 'x', 'x'], fingers: [1, 3, 4, 0, 0, 0], baseFret: 5 },
       { name: 'B5', frets: [7, 9, 9, 'x', 'x', 'x'], fingers: [1, 3, 4, 0, 0, 0], baseFret: 7 },
+    ],
+  },
+  {
+    id: 'apostila-2-1',
+    label: 'Campo harmônico de C (dó maior)',
+    description: 'Acordes do campo harmônico de C (graus 1 a 7) e progressões para treino',
+    chords: [
+      { name: 'C', frets: ['x', 3, 2, 0, 1, 0], fingers: [0, 3, 2, 0, 1, 0], baseFret: 1 },
+      { name: 'Dm', frets: ['x', 'x', 0, 2, 3, 1], fingers: [0, 0, 0, 2, 3, 1], baseFret: 1 },
+      { name: 'Em', frets: [0, 2, 2, 0, 0, 0], fingers: [0, 2, 3, 0, 0, 0], baseFret: 1 },
+      { name: 'F', frets: [1, 'x', 'x', 2, 1, 1], fingers: [1, 0, 0, 4, 2, 3], baseFret: 1 },
+      { name: 'G', frets: [3, 2, 0, 0, 3, 3], fingers: [2, 1, 0, 0, 3, 4], baseFret: 1 },
+      { name: 'Am', frets: ['x', 0, 2, 2, 1, 0], fingers: [0, 0, 2, 3, 1, 0], baseFret: 1 },
+      { name: 'Bdim', frets: ['x', 2, 3, 4, 3, 'x'], fingers: [0, 1, 2, 4, 3, 0], baseFret: 1 },
+    ],
+    progressions: [
+      '1, 4, 5  (C → F → G)',
+      '1, 6, 4, 5  (C → Am → F → G)',
+      '1, 5, 4, 5  (C → G → F → G)',
+      '1, 4, 2, 5  (C → F → Dm → G)',
+      '1, 7, 6, 4, 5  (C → Bdim → Am → F → G)',
+      '1, 3, 6, 5  (C → Em → Am → G)',
+      '1, 5, 1, 4, 5  (C → G → C → F → G)',
     ],
   },
 ];

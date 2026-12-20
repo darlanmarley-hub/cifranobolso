@@ -338,6 +338,37 @@ export const ChordDictionaryView: React.FC<ChordDictionaryViewProps> = ({
               ))}
             </div>
           )}
+
+          {activeApostila.progressions && activeApostila.progressions.length > 0 && (
+            <div
+              className={`rounded-2xl border p-4 space-y-2.5 ${
+                isDark ? 'bg-zinc-950/80 border-white/10' : 'bg-white border-zinc-200 shadow-xs'
+              }`}
+            >
+              <div>
+                <p className="text-sm font-bold text-purple-400">
+                  Progressões sugeridas para treino
+                </p>
+                <p className={`text-xs mt-0.5 ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>
+                  Siga a ordem dos graus do campo harmônico para praticar as mudanças de acordes
+                </p>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {activeApostila.progressions.map((prog) => (
+                  <div
+                    key={prog}
+                    className={`px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-mono-cifra font-semibold ${
+                      isDark
+                        ? 'bg-zinc-900 border-white/10 text-zinc-200'
+                        : 'bg-purple-50/70 border-purple-200/70 text-purple-900'
+                    }`}
+                  >
+                    {prog}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </>
       )}
 

@@ -127,7 +127,8 @@ export type ChordCategoryId =
   | 'apostila-1-7'
   | 'apostila-1-8'
   | 'apostila-1-9'
-  | 'apostila-scales';
+  | 'apostila-scales'
+  | 'apostila-2-1';
 
 export const CHORD_CATEGORIES: Array<{
   id: ChordCategoryId;
@@ -183,6 +184,11 @@ export const CHORD_CATEGORIES: Array<{
     id: 'apostila-scales',
     label: 'Tabela de tonalidades e escalas',
     description: 'Escalas maiores e relativas menores em todos os 12 tons',
+  },
+  {
+    id: 'apostila-2-1',
+    label: 'Campo harmônico de C (dó maior)',
+    description: 'Acordes do campo harmônico de C e progressões para treino',
   },
 ];
 
