@@ -122,7 +122,8 @@ export type ChordCategoryId =
   | 'apostila-1-2'
   | 'apostila-1-3'
   | 'apostila-1-4'
-  | 'apostila-1-5';
+  | 'apostila-1-5'
+  | 'apostila-1-6';
 
 export const CHORD_CATEGORIES: Array<{
   id: ChordCategoryId;
@@ -153,6 +154,11 @@ export const CHORD_CATEGORIES: Array<{
     id: 'apostila-1-5',
     label: 'Quinta aumentada (5+) sem pestana',
     description: 'Acordes com 5+ (quinta aumentada), sem pestana',
+  },
+  {
+    id: 'apostila-1-6',
+    label: 'Com 4 (ou sus4) sem pestana',
+    description: 'Acordes com 4 (ou sus4), sem pestana',
   },
 ];
 

@@ -99,4 +99,18 @@ export const APOSTILA_SECTIONS: ApostilaSection[] = [
       { name: 'Baug', frets: ['x', 2, 1, 0, 0, 'x'], fingers: [0, 3, 2, 0, 0, 0], baseFret: 1 },
     ],
   },
+  {
+    id: 'apostila-1-6',
+    label: 'Com 4 (ou sus4) sem pestana',
+    description: 'Acordes com 4 (ou sus4), sem pestana',
+    chords: [
+      { name: 'Csus4', frets: ['x', 3, 3, 0, 1, 3], fingers: [0, 2, 3, 0, 1, 4], baseFret: 1 },
+      { name: 'Dsus4', frets: ['x', 'x', 0, 2, 3, 3], fingers: [0, 0, 0, 1, 2, 3], baseFret: 1 },
+      { name: 'Esus4', frets: [0, 2, 2, 2, 0, 0], fingers: [0, 1, 2, 3, 0, 0], baseFret: 1 },
+      { name: 'Fsus4', frets: [1, 3, 3, 3, 'x', 'x'], fingers: [1, 2, 3, 4, 0, 0], baseFret: 1 },
+      { name: 'Gsus4', frets: [3, 3, 0, 0, 1, 3], fingers: [2, 3, 0, 0, 1, 4], baseFret: 1 },
+      { name: 'Asus4', frets: ['x', 0, 2, 2, 3, 0], fingers: [0, 0, 1, 2, 3, 0], baseFret: 1 },
+      { name: 'Bsus4', frets: ['x', 2, 4, 4, 0, 0], fingers: [0, 1, 3, 4, 0, 0], baseFret: 2 },
+    ],
+  },
 ];
