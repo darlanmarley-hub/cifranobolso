@@ -148,7 +148,8 @@ export type ChordCategoryId =
   | 'apostila-moveis-fsharpdim7'
   | 'apostila-moveis-b7m9'
   | 'apostila-pestana-e'
-  | 'apostila-pestana-em';
+  | 'apostila-pestana-em'
+  | 'apostila-pestana-asharp';
 
 export const CHORD_CATEGORIES: Array<{
   id: ChordCategoryId;
@@ -309,6 +310,11 @@ export const CHORD_CATEGORIES: Array<{
     id: 'apostila-pestana-em',
     label: 'Menores da carreira de cima (formato Em)',
     description: 'Acordes menores com pestana na 6ª corda usando o formato de Em',
+  },
+  {
+    id: 'apostila-pestana-asharp',
+    label: 'Maiores da carreira de baixo (formato A#)',
+    description: 'Acordes maiores com pestana na 5ª corda usando o formato de A#',
   },
 ];
 

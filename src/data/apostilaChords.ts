@@ -760,4 +760,15 @@ export const APOSTILA_SECTIONS: ApostilaSection[] = [
       { name: 'Cm', frets: [8, 10, 10, 8, 8, 8], fingers: [1, 3, 4, 1, 1, 1], baseFret: 8, barres: [8] },
     ],
   },
+  {
+    id: 'apostila-pestana-asharp',
+    label: 'Maiores da carreira de baixo (formato A#)',
+    description: 'Acordes maiores com pestana na 5ª corda usando o formato de A#',
+    chords: [
+      { name: 'A#', frets: ['x', 1, 3, 3, 3, 1], fingers: [0, 1, 2, 3, 4, 1], baseFret: 1, barres: [1] },
+      { name: 'B', frets: ['x', 2, 4, 4, 4, 2], fingers: [0, 1, 2, 3, 4, 1], baseFret: 2, barres: [2] },
+      { name: 'C', frets: ['x', 3, 5, 5, 5, 3], fingers: [0, 1, 2, 3, 4, 1], baseFret: 3, barres: [3] },
+      { name: 'C#', frets: ['x', 4, 6, 6, 6, 4], fingers: [0, 1, 2, 3, 4, 1], baseFret: 4, barres: [4] },
+    ],
+  },
 ];
