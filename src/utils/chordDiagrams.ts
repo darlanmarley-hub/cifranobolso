@@ -164,7 +164,8 @@ export type ChordCategoryId =
   | 'apostila-formatos-fm'
   | 'apostila-formatos-gm'
   | 'apostila-formatos-am'
-  | 'apostila-formatos-bm';
+  | 'apostila-formatos-bm'
+  | 'apostila-sustenidos-carreira-baixo';
 
 export const CHORD_CATEGORIES: Array<{
   id: ChordCategoryId;
@@ -405,6 +406,11 @@ export const CHORD_CATEGORIES: Array<{
     id: 'apostila-formatos-bm',
     label: 'Formatos do acorde Bm (si menor)',
     description: 'Diferentes formas e posições para montar o acorde Bm',
+  },
+  {
+    id: 'apostila-sustenidos-carreira-baixo',
+    label: 'Acordes sustenidos e bemóis na carreira de baixo',
+    description: 'Repare que o sinal # ou b vem logo após a letra do acorde e faz parte do nome. Alterações vêm depois.',
   },
 ];
 

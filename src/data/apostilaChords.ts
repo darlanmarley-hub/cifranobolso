@@ -1175,4 +1175,19 @@ export const APOSTILA_SECTIONS: ApostilaSection[] = [
       { name: 'Bm', frets: ['x', 'x', 9, 11, 12, 10], fingers: [0, 0, 1, 3, 4, 2], baseFret: 9 },
     ],
   },
+  {
+    id: 'apostila-sustenidos-carreira-baixo',
+    label: 'Acordes sustenidos e bemóis na carreira de baixo',
+    description: 'Repare que o sinal # ou b vem logo após a letra do acorde e faz parte do nome. Alterações vêm depois.',
+    chords: [
+      { name: 'A#(Bb)', frets: ['x', 1, 3, 3, 3, 'x'], fingers: [0, 1, 2, 3, 4, 0], baseFret: 1 },
+      { name: 'A#m(Bbm)', frets: ['x', 1, 3, 3, 2, 'x'], fingers: [0, 1, 3, 4, 2, 0], baseFret: 1 },
+      { name: 'C#(Db)', frets: ['x', 4, 6, 6, 6, 'x'], fingers: [0, 1, 2, 3, 4, 0], baseFret: 4 },
+      { name: 'C#m(Dbm)', frets: ['x', 4, 6, 6, 5, 'x'], fingers: [0, 1, 3, 4, 2, 0], baseFret: 4 },
+      { name: 'D#(Eb)', frets: ['x', 6, 8, 8, 8, 'x'], fingers: [0, 1, 2, 3, 4, 0], baseFret: 6 },
+      { name: 'D#m(Ebm)', frets: ['x', 6, 8, 8, 7, 'x'], fingers: [0, 1, 3, 4, 2, 0], baseFret: 6 },
+      { name: 'F#(Gb)', frets: ['x', 9, 11, 11, 11, 'x'], fingers: [0, 1, 2, 3, 4, 0], baseFret: 9 },
+      { name: 'F#m(Gbm)', frets: ['x', 9, 11, 11, 10, 'x'], fingers: [0, 1, 3, 4, 2, 0], baseFret: 9 },
+    ],
+  },
 ];
