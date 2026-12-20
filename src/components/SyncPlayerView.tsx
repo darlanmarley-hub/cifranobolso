@@ -235,7 +235,6 @@ export const SyncPlayerView: React.FC<SyncPlayerViewProps> = ({
 
   const [events, setEvents] = useState<SyncChordEvent[]>([]);
   const [syncOffsetSec, setSyncOffsetSec] = useState(0);
-  const [countInEnabled, setCountInEnabled] = useState(true);
   const [anacrusisBeats, setAnacrusisBeats] = useState<0 | 1 | 2 | 3>(0);
   const [countInState, setCountInState] = useState<{
     beat: number;
@@ -263,6 +262,7 @@ export const SyncPlayerView: React.FC<SyncPlayerViewProps> = ({
   });
   const tapTimesRef = useRef<number[]>([]);
   const countInTimerRef = useRef<number | null>(null);
+  const autoCountInTriggeredRef = useRef<string | null>(null);
 
   useEffect(() => {
     return () => {
@@ -312,6 +312,12 @@ export const SyncPlayerView: React.FC<SyncPlayerViewProps> = ({
             const dur = e.target.getDuration();
             if (dur && dur > 0) {
               setSession((prev) => (prev ? { ...prev, durationSec: Math.round(dur) } : prev));
+            }
+            if (autoCountInTriggeredRef.current !== session.youtubeId) {
+              autoCountInTriggeredRef.current = session.youtubeId!;
+              setTimeout(() => {
+                if (!cancelled) startWithCountInRef.current();
+              }, 120);
             }
           },
           onStateChange: (e) => {
@@ -467,11 +473,18 @@ export const SyncPlayerView: React.FC<SyncPlayerViewProps> = ({
         durationSec: result.durationSec,
         audioUrl,
       });
+      const beatSecEst = 60 / Math.max(40, result.bpm);
+      const detectedAna =
+        result.firstBeatSec > 0.25
+          ? (Math.min(3, Math.max(1, Math.round(result.firstBeatSec / beatSecEst))) as 1 | 2 | 3)
+          : 0;
       setEvents(result.events);
       setSyncOffsetSec(result.firstBeatSec || 0);
+      setAnacrusisBeats(detectedAna);
       setTransposeSteps(0);
       setCurrentTime(0);
       setIsPlaying(false);
+      setTimeout(() => startWithCountInRef.current(), 150);
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Erro ao analisar o áudio.');
     } finally {
@@ -588,6 +601,7 @@ export const SyncPlayerView: React.FC<SyncPlayerViewProps> = ({
       });
       setEvents(initialEvents);
       setSyncOffsetSec(0);
+      setAnacrusisBeats(0);
       setTransposeSteps(0);
       setCurrentTime(0);
       setIsPlaying(false);
@@ -649,6 +663,9 @@ export const SyncPlayerView: React.FC<SyncPlayerViewProps> = ({
     countInTimerRef.current = window.setInterval(triggerStep, stepMs);
   };
 
+  const startWithCountInRef = useRef(startWithCountIn);
+  startWithCountInRef.current = startWithCountIn;
+
   const togglePlayPause = () => {
     if (!session) return;
     if (countInState) {
@@ -663,7 +680,7 @@ export const SyncPlayerView: React.FC<SyncPlayerViewProps> = ({
       }
       return;
     }
-    if (countInEnabled && currentTime < 0.8) {
+    if (currentTime < 0.8) {
       startWithCountIn();
     } else {
       startMediaImmediately();
@@ -1284,42 +1301,6 @@ export const SyncPlayerView: React.FC<SyncPlayerViewProps> = ({
               title="Clique no ritmo da música para ajustar o BPM automaticamente"
             >
               Tap BPM
-            </button>
-
-            {/* Count-In + Anacruse controls */}
-            <button
-              type="button"
-              onClick={() => setCountInEnabled((v) => !v)}
-              className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition cursor-pointer ${
-                countInEnabled
-                  ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
-                  : 'bg-zinc-800 text-zinc-400 border-white/10'
-              }`}
-              title="Contagem 1-2-3-4 antes de iniciar a música"
-            >
-              Contagem {countInEnabled ? 'ON' : 'OFF'}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setAnacrusisBeats((a) => ((a + 1) % 4) as 0 | 1 | 2 | 3)}
-              className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition cursor-pointer ${
-                anacrusisBeats > 0
-                  ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
-                  : 'bg-zinc-800 text-zinc-400 border-white/10'
-              }`}
-              title="Tempos de anacruse (entrada antes do Compasso 1)"
-            >
-              Anacruse: {anacrusisBeats === 0 ? 'Off' : `${anacrusisBeats}t`}
-            </button>
-
-            <button
-              type="button"
-              onClick={startWithCountIn}
-              className="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-fuchsia-600/25 text-fuchsia-300 border border-fuchsia-500/40 hover:bg-fuchsia-600/35 cursor-pointer"
-              title="Iniciar contagem prévia + anacruse agora"
-            >
-              Contar e Tocar
             </button>
 
             <div className="flex items-center gap-1.5 ml-auto">
