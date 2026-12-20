@@ -1078,4 +1078,23 @@ export const APOSTILA_SECTIONS: ApostilaSection[] = [
       { name: 'Em', frets: [0, 'x', 'x', 12, 12, 12], fingers: [0, 0, 0, 1, 2, 3], baseFret: 9 },
     ],
   },
+  {
+    id: 'apostila-formatos-fm',
+    label: 'Formatos do acorde Fm (fá menor)',
+    description: 'Diferentes formas e posições para montar o acorde Fm no braço do violão',
+    chords: [
+      { name: 'Fm', frets: [1, 'x', 'x', 1, 1, 1], fingers: [1, 0, 0, 2, 3, 4], baseFret: 1 },
+      { name: 'Fm', frets: [1, 3, 3, 1, 1, 1], fingers: [1, 3, 4, 1, 1, 1], baseFret: 1, barres: [1] },
+      { name: 'Fm', frets: [1, 'x', 3, 1, 1, 'x'], fingers: [1, 0, 3, 1, 1, 0], baseFret: 1, barres: [1] },
+      { name: 'Fm', frets: [1, 'x', 3, 1, 1, 1], fingers: [1, 0, 3, 1, 1, 1], baseFret: 1, barres: [1] },
+      { name: 'Fm', frets: [1, 3, 3, 1, 'x', 'x'], fingers: [1, 3, 4, 1, 0, 0], baseFret: 1, barres: [1] },
+      { name: 'Fm', frets: [1, 3, 3, 1, 1, 'x'], fingers: [1, 3, 4, 1, 1, 0], baseFret: 1, barres: [1] },
+      { name: 'Fm', frets: ['x', 'x', 3, 1, 1, 1], fingers: [0, 0, 3, 1, 1, 1], baseFret: 1, barres: [1] },
+      { name: 'Fm', frets: ['x', 'x', 3, 5, 6, 4], fingers: [0, 0, 1, 3, 4, 2], baseFret: 3 },
+      { name: 'Fm', frets: ['x', 8, 6, 5, 6, 'x'], fingers: [0, 4, 2, 1, 3, 0], baseFret: 5, barres: [5] },
+      { name: 'Fm', frets: ['x', 8, 'x', 10, 9, 8], fingers: [0, 1, 0, 4, 3, 2], baseFret: 7 },
+      { name: 'Fm', frets: ['x', 8, 10, 10, 9, 'x'], fingers: [0, 1, 3, 4, 2, 0], baseFret: 7 },
+      { name: 'Fm', frets: ['x', 8, 10, 10, 9, 8], fingers: [0, 1, 3, 4, 2, 1], baseFret: 8, barres: [8] },
+    ],
+  },
 ];
