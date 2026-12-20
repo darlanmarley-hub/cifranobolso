@@ -122,6 +122,8 @@ export type ChordCategoryId =
   | 'apostila-1-1'
   | 'apostila-1-2'
   | 'apostila-1-3'
+  | 'apostila-1-4'
+  | 'apostila-1-5'
   | 'triads'
   | 'sevenths'
   | 'extensions'
@@ -148,6 +150,16 @@ export const CHORD_CATEGORIES: Array<{
     id: 'apostila-1-3',
     label: '1.3 - Com 7+ naturais sem pestana',
     description: 'Acordes maiores e menores, com 7+ naturais, sem # ou b e sem pestana',
+  },
+  {
+    id: 'apostila-1-4',
+    label: '1.4 - Diminutos sem pestana',
+    description: 'Acordes diminutos, sem pestana',
+  },
+  {
+    id: 'apostila-1-5',
+    label: '1.5 - Quinta aumentada (5+) sem pestana',
+    description: 'Acordes com 5+ (quinta aumentada), sem pestana',
   },
   { id: 'triads', label: 'Maiores e Menores', description: 'Tríades naturais, sustenidos e bemóis' },
   { id: 'sevenths', label: 'Com Sétima (7 / 7M / m7)', description: 'Sétima dominante, maior e menor' },

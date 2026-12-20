@@ -71,4 +71,32 @@ export const APOSTILA_SECTIONS: ApostilaSection[] = [
       { name: 'Bm(maj7)', frets: ['x', 2, 0, 3, 0, 'x'], fingers: [0, 1, 0, 2, 0, 0], baseFret: 1 },
     ],
   },
+  {
+    id: 'apostila-1-4',
+    label: '1.4 - Diminutos sem pestana',
+    description: 'Acordes diminutos, sem pestana',
+    chords: [
+      { name: 'Cdim', frets: ['x', 3, 4, 5, 4, 'x'], fingers: [0, 1, 2, 4, 3, 0], baseFret: 3 },
+      { name: 'Ddim', frets: ['x', 5, 6, 7, 6, 'x'], fingers: [0, 1, 2, 4, 3, 0], baseFret: 5 },
+      { name: 'Edim', frets: ['x', 7, 8, 9, 8, 'x'], fingers: [0, 1, 2, 4, 3, 0], baseFret: 7 },
+      { name: 'Fdim', frets: [1, 'x', 'x', 1, 0, 1], fingers: [1, 0, 0, 2, 0, 3], baseFret: 1 },
+      { name: 'Gdim', frets: [3, 'x', 'x', 3, 2, 3], fingers: [2, 0, 0, 3, 1, 4], baseFret: 1 },
+      { name: 'Adim', frets: [5, 'x', 'x', 5, 4, 5], fingers: [2, 0, 0, 3, 1, 4], baseFret: 3 },
+      { name: 'Bdim', frets: ['x', 2, 3, 4, 3, 'x'], fingers: [0, 1, 2, 4, 3, 0], baseFret: 2 },
+    ],
+  },
+  {
+    id: 'apostila-1-5',
+    label: '1.5 - Quinta aumentada (5+) sem pestana',
+    description: 'Acordes com 5+ (quinta aumentada), sem pestana',
+    chords: [
+      { name: 'Caug', frets: ['x', 3, 2, 1, 1, 'x'], fingers: [0, 4, 3, 1, 2, 0], baseFret: 1 },
+      { name: 'Daug', frets: ['x', 'x', 0, 3, 3, 2], fingers: [0, 0, 0, 2, 3, 1], baseFret: 1 },
+      { name: 'Eaug', frets: [0, 'x', 2, 1, 1, 'x'], fingers: [0, 0, 3, 1, 2, 0], baseFret: 1 },
+      { name: 'Faug', frets: [1, 'x', 'x', 2, 2, 1], fingers: [1, 0, 0, 3, 4, 2], baseFret: 1 },
+      { name: 'Gaug', frets: [3, 'x', 5, 4, 4, 'x'], fingers: [1, 0, 4, 2, 3, 0], baseFret: 2 },
+      { name: 'Aaug', frets: ['x', 0, 'x', 2, 2, 1], fingers: [0, 0, 0, 2, 3, 1], baseFret: 1 },
+      { name: 'Baug', frets: ['x', 2, 1, 0, 0, 'x'], fingers: [0, 3, 2, 0, 0, 0], baseFret: 1 },
+    ],
+  },
 ];
