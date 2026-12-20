@@ -141,7 +141,8 @@ export type ChordCategoryId =
   | 'apostila-2-11'
   | 'apostila-2-12'
   | 'apostila-2-13'
-  | 'apostila-2-14';
+  | 'apostila-2-14'
+  | 'apostila-moveis-c7';
 
 export const CHORD_CATEGORIES: Array<{
   id: ChordCategoryId;
@@ -267,6 +268,11 @@ export const CHORD_CATEGORIES: Array<{
     id: 'apostila-2-14',
     label: 'Campo harmônico de Bm (si menor)',
     description: 'Acordes do campo harmônico de Bm (graus 1 a 7)',
+  },
+  {
+    id: 'apostila-moveis-c7',
+    label: 'Acordes móveis (formato de C7)',
+    description: 'Acordes móveis de 4 cordas sem pestana usando o formato de C7',
   },
 ];
 

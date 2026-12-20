@@ -633,4 +633,19 @@ export const APOSTILA_SECTIONS: ApostilaSection[] = [
       { name: 'A', frets: ['x', 0, 2, 2, 2, 0], fingers: [0, 0, 1, 2, 3, 0], baseFret: 1 },
     ],
   },
+  {
+    id: 'apostila-moveis-c7',
+    label: 'Acordes móveis (formato de C7)',
+    description: 'Acordes móveis de 4 cordas sem pestana usando o formato de C7',
+    chords: [
+      { name: 'C7', frets: ['x', 3, 2, 3, 1, 'x'], fingers: [0, 3, 2, 4, 1, 0], baseFret: 1 },
+      { name: 'C#7', frets: ['x', 4, 3, 4, 2, 'x'], fingers: [0, 3, 2, 4, 1, 0], baseFret: 2 },
+      { name: 'D7', frets: ['x', 5, 4, 5, 3, 'x'], fingers: [0, 3, 2, 4, 1, 0], baseFret: 3 },
+      { name: 'D#7', frets: ['x', 6, 5, 6, 4, 'x'], fingers: [0, 3, 2, 4, 1, 0], baseFret: 4 },
+      { name: 'E7', frets: ['x', 7, 6, 7, 5, 'x'], fingers: [0, 3, 2, 4, 1, 0], baseFret: 5 },
+      { name: 'F7', frets: ['x', 8, 7, 8, 6, 'x'], fingers: [0, 3, 2, 4, 1, 0], baseFret: 6 },
+      { name: 'F#7', frets: ['x', 9, 8, 9, 7, 'x'], fingers: [0, 3, 2, 4, 1, 0], baseFret: 7 },
+      { name: 'G7', frets: ['x', 10, 9, 10, 8, 'x'], fingers: [0, 3, 2, 4, 1, 0], baseFret: 8 },
+    ],
+  },
 ];
