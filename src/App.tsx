@@ -117,7 +117,7 @@ export function App() {
   const [viewerInitialTab, setViewerInitialTab] = useState<'cifra' | 'partitura'>('cifra');
   const [showSettingsModal, setShowSettingsModal] = useState(false);
   const [showOnlineSearch, setShowOnlineSearch] = useState(false);
-  const [dictionaryCategory, setDictionaryCategory] = useState<ChordCategoryId>('all');
+  const [dictionaryCategory, setDictionaryCategory] = useState<ChordCategoryId>('apostila-1-1');
   const [showDictionaryMenu, setShowDictionaryMenu] = useState(false);
   const [showMobileDictionaryMenu, setShowMobileDictionaryMenu] = useState(false);
   const desktopDictMenuRef = useRef<HTMLDivElement | null>(null);

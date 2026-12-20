@@ -5,8 +5,6 @@ import type { ChordVoicing } from '../types/cifra';
 import { playChordSound } from '../utils/chordAudio';
 import {
   CHORD_CATEGORIES,
-  getAllDictionaryChordNames,
-  matchesChordCategory,
   type ChordCategoryId,
 } from '../utils/chordDiagrams';
 import { ChordDiagramSVG } from './ChordDiagramSVG';
@@ -49,9 +47,8 @@ export const ChordDictionaryView: React.FC<ChordDictionaryViewProps> = ({
     voicing?: ChordVoicing;
   } | null>(null);
 
-  const allChords = useMemo(() => getAllDictionaryChordNames(), []);
   const activeApostila = useMemo(
-    () => APOSTILA_SECTIONS.find((s) => s.id === selectedCategory) ?? null,
+    () => APOSTILA_SECTIONS.find((s) => s.id === selectedCategory) ?? APOSTILA_SECTIONS[0],
     [selectedCategory]
   );
 
@@ -59,32 +56,14 @@ export const ChordDictionaryView: React.FC<ChordDictionaryViewProps> = ({
     const q = query.trim().toLowerCase();
     const rootRule = ROOT_FILTERS.find((r) => r.label === selectedRoot);
 
-    if (activeApostila) {
-      return activeApostila.chords
-        .filter((voicing) => {
-          if (rootRule && !rootRule.match(voicing.name)) return false;
-          if (q && !voicing.name.toLowerCase().includes(q)) return false;
-          return true;
-        })
-        .map((voicing) => ({ name: voicing.name, voicing }));
-    }
-
-    const list = allChords.filter((chord) => {
-      if (!matchesChordCategory(chord, selectedCategory)) return false;
-      if (rootRule && !rootRule.match(chord)) return false;
-      if (q && !chord.toLowerCase().includes(q)) return false;
-      return true;
-    });
-
-    // If user typed a custom chord name (e.g. F#m7(11) or C/E) not in base list, still show it!
-    const exactMatch = allChords.some((c) => c.toLowerCase() === q);
-    if (q && !exactMatch && /^[a-g](#|b)?/i.test(query.trim())) {
-      const normalized = query.trim().charAt(0).toUpperCase() + query.trim().slice(1);
-      return [normalized, ...list].map((name) => ({ name, voicing: undefined }));
-    }
-
-    return list.map((name) => ({ name, voicing: undefined }));
-  }, [allChords, activeApostila, query, selectedRoot, selectedCategory]);
+    return activeApostila.chords
+      .filter((voicing) => {
+        if (rootRule && !rootRule.match(voicing.name)) return false;
+        if (q && !voicing.name.toLowerCase().includes(q)) return false;
+        return true;
+      })
+      .map((voicing) => ({ name: voicing.name, voicing }));
+  }, [activeApostila, query, selectedRoot]);
 
   return (
     <div className="space-y-6 pb-20">
