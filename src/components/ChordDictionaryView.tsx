@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { BookOpen, Guitar, Music2, Piano, Search, Volume2, X } from 'lucide-react';
+import { BookOpen, Search, Volume2, X } from 'lucide-react';
 import { APOSTILA_SECTIONS, SCALE_TABLE_ROWS } from '../data/apostilaChords';
 import type { ChordVoicing, InstrumentMode } from '../types/cifra';
 import { playChordSound } from '../utils/chordAudio';
@@ -17,7 +17,6 @@ import { PianoChordSVG } from './PianoChordSVG';
 interface ChordDictionaryViewProps {
   isDark: boolean;
   instrumentMode?: InstrumentMode;
-  onChangeInstrument?: (mode: InstrumentMode) => void;
   selectedCategory: ChordCategoryId;
 }
 
@@ -39,18 +38,11 @@ const ROOT_FILTERS = [
 
 export const ChordDictionaryView: React.FC<ChordDictionaryViewProps> = ({
   isDark,
-  instrumentMode: externalInstrumentMode = 'guitar',
-  onChangeInstrument,
+  instrumentMode = 'guitar',
   selectedCategory,
 }) => {
   const [query, setQuery] = useState('');
   const [selectedRoot, setSelectedRoot] = useState('Todos');
-  const [localInstrument, setLocalInstrument] = useState<InstrumentMode>(externalInstrumentMode);
-  const instrumentMode = onChangeInstrument ? externalInstrumentMode : localInstrument;
-  const setInstrumentMode = (mode: InstrumentMode) => {
-    setLocalInstrument(mode);
-    onChangeInstrument?.(mode);
-  };
   const isKeyboard = instrumentMode === 'keyboard';
   const activeInstrumentOption =
     INSTRUMENT_OPTIONS.find((opt) => opt.id === instrumentMode) ?? INSTRUMENT_OPTIONS[0];
@@ -125,55 +117,19 @@ export const ChordDictionaryView: React.FC<ChordDictionaryViewProps> = ({
   return (
     <div className="space-y-6 pb-20">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-purple-600 to-fuchsia-600 flex items-center justify-center text-white shadow-md shadow-purple-500/25 shrink-0">
-            <BookOpen className="w-5 h-5" />
-          </div>
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight">Dicionário de Acordes</h1>
-            <p className={`text-sm ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-              Consulte a armação dos acordes em{' '}
-              <span className="font-semibold text-purple-400">
-                {activeInstrumentOption.label}
-              </span>{' '}
-              ({activeInstrumentOption.tuning})
-            </p>
-          </div>
+      <div className="flex items-center gap-3">
+        <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-purple-600 to-fuchsia-600 flex items-center justify-center text-white shadow-md shadow-purple-500/25 shrink-0">
+          <BookOpen className="w-5 h-5" />
         </div>
-
-        {/* Instrument Toggle */}
-        <div
-          className={`inline-flex flex-wrap items-center gap-1 p-1 rounded-2xl border self-start sm:self-auto ${
-            isDark ? 'bg-zinc-900 border-white/10' : 'bg-white border-zinc-200 shadow-xs'
-          }`}
-        >
-          {INSTRUMENT_OPTIONS.map((inst) => {
-            const active = instrumentMode === inst.id;
-            return (
-              <button
-                key={inst.id}
-                type="button"
-                onClick={() => setInstrumentMode(inst.id)}
-                className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
-                  active
-                    ? 'bg-gradient-to-r from-purple-600 to-violet-600 text-white shadow-xs'
-                    : isDark
-                    ? 'text-zinc-300 hover:bg-zinc-800'
-                    : 'text-zinc-600 hover:bg-zinc-100'
-                }`}
-              >
-                {inst.id === 'guitar' ? (
-                  <Guitar className="w-3.5 h-3.5" />
-                ) : inst.id === 'keyboard' ? (
-                  <Piano className="w-3.5 h-3.5" />
-                ) : (
-                  <Music2 className="w-3.5 h-3.5" />
-                )}
-                {inst.shortLabel}
-              </button>
-            );
-          })}
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">Dicionário de Acordes</h1>
+          <p className={`text-sm ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+            Consulte a armação dos acordes em{' '}
+            <span className="font-semibold text-purple-400">
+              {activeInstrumentOption.label}
+            </span>{' '}
+            ({activeInstrumentOption.tuning})
+          </p>
         </div>
       </div>
 

@@ -1105,12 +1105,6 @@ export function App() {
           <ChordDictionaryView
             isDark={isDark}
             instrumentMode={settings.instrumentMode || 'guitar'}
-            onChangeInstrument={(mode) => {
-              handleUpdateSettings({ instrumentMode: mode });
-              if (!isCategoryAvailableForInstrument(dictionaryCategory, mode)) {
-                setDictionaryCategory('apostila-1-1');
-              }
-            }}
             selectedCategory={dictionaryCategory}
           />
         )}
