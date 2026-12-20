@@ -14,7 +14,6 @@ import {
   Menu,
   X,
   Check,
-  PlayCircle,
 } from 'lucide-react';
 import type { ActiveView, AppSettings, Folder, Setlist, Song, UserProfile } from './types/cifra';
 import { SAMPLE_SETLISTS, SAMPLE_SONGS } from './data/sampleSongs';
@@ -34,7 +33,6 @@ import { SettingsBackupModal } from './components/SettingsBackupModal';
 import { OnlineSearchModal, type ImportedSongPayload } from './components/OnlineSearchModal';
 import { ProfileView } from './components/ProfileView';
 import { ChordDictionaryView } from './components/ChordDictionaryView';
-import { SyncPlayerView } from './components/SyncPlayerView';
 import { type ChordCategoryId } from './utils/chordDiagrams';
 import {
   getDictionaryCategoriesForInstrument,
@@ -606,23 +604,6 @@ export function App() {
               Repertórios
             </button>
 
-            <button
-              onClick={() => {
-                setActiveSetlistId(null);
-                setActiveView('player');
-              }}
-              className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-xl text-sm font-semibold transition cursor-pointer ${
-                activeView === 'player'
-                  ? 'bg-gradient-to-r from-purple-600 to-violet-600 text-white shadow-sm shadow-purple-500/30'
-                  : isDark
-                  ? 'text-zinc-300 hover:text-white'
-                  : 'text-zinc-600 hover:text-zinc-950'
-              }`}
-            >
-              <PlayCircle className="w-4 h-4" />
-              Player Sync
-            </button>
-
             <div ref={desktopDictMenuRef} className="relative">
               <button
                 onClick={() => setShowDictionaryMenu((v) => !v)}
@@ -907,25 +888,6 @@ export function App() {
                     type="button"
                     onClick={() => {
                       setActiveSetlistId(null);
-                      setActiveView('player');
-                      setShowMobileNavMenu(false);
-                    }}
-                    className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer ${
-                      activeView === 'player'
-                        ? 'bg-gradient-to-r from-purple-600 to-violet-600 text-white'
-                        : isDark
-                        ? 'text-zinc-200 hover:bg-zinc-900'
-                        : 'text-zinc-800 hover:bg-purple-50'
-                    }`}
-                  >
-                    <PlayCircle className="w-4.5 h-4.5" />
-                    Player Sync (YouTube / Áudio)
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setActiveSetlistId(null);
                       setActiveView('setlists');
                       setShowMobileNavMenu(false);
                     }}
@@ -1106,34 +1068,6 @@ export function App() {
             isDark={isDark}
             instrumentMode={settings.instrumentMode || 'guitar'}
             selectedCategory={dictionaryCategory}
-          />
-        )}
-        {activeView === 'player' && (
-          <SyncPlayerView
-            isDark={isDark}
-            instrumentMode={settings.instrumentMode || 'guitar'}
-            songs={songs}
-            onSaveAsSong={(payload) => {
-              const now = new Date().toISOString();
-              const newSong: Song = {
-                id: `song-${Date.now()}`,
-                title: payload.title,
-                artist: payload.artist,
-                originalKey: payload.originalKey,
-                transposeSteps: 0,
-                capo: 0,
-                bpm: payload.bpm,
-                tags: ['Player Sync'],
-                notes: 'Gerada no Player Sincronizado',
-                content: payload.content,
-                melody: generateLeadSheetFromCifra(payload.content) || undefined,
-                isFavorite: false,
-                isOffline: true,
-                createdAt: now,
-                updatedAt: now,
-              };
-              setSongs((prev) => [newSong, ...prev]);
-            }}
           />
         )}
         {activeView === 'profile' && (
