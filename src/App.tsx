@@ -11,6 +11,8 @@ import {
   CloudDownload,
   BookOpen,
   ChevronDown,
+  Menu,
+  X,
 } from 'lucide-react';
 import type { ActiveView, AppSettings, Folder, Setlist, Song, UserProfile } from './types/cifra';
 import { SAMPLE_SETLISTS, SAMPLE_SONGS } from './data/sampleSongs';
@@ -119,9 +121,10 @@ export function App() {
   const [showOnlineSearch, setShowOnlineSearch] = useState(false);
   const [dictionaryCategory, setDictionaryCategory] = useState<ChordCategoryId>('apostila-1-1');
   const [showDictionaryMenu, setShowDictionaryMenu] = useState(false);
-  const [showMobileDictionaryMenu, setShowMobileDictionaryMenu] = useState(false);
+  const [showMobileNavMenu, setShowMobileNavMenu] = useState(false);
+  const [showMobileDictSubmenu, setShowMobileDictSubmenu] = useState(false);
   const desktopDictMenuRef = useRef<HTMLDivElement | null>(null);
-  const mobileDictMenuRef = useRef<HTMLDivElement | null>(null);
+  const mobileNavMenuRef = useRef<HTMLDivElement | null>(null);
   const [isOnline, setIsOnline] = useState(() =>
     typeof navigator !== 'undefined' ? navigator.onLine : true
   );
@@ -129,7 +132,7 @@ export function App() {
   const isDark = settings.theme === 'dark';
 
   useEffect(() => {
-    if (!showDictionaryMenu && !showMobileDictionaryMenu) return;
+    if (!showDictionaryMenu && !showMobileNavMenu) return;
     const handleClickOutside = (e: PointerEvent) => {
       if (
         showDictionaryMenu &&
@@ -139,16 +142,16 @@ export function App() {
         setShowDictionaryMenu(false);
       }
       if (
-        showMobileDictionaryMenu &&
-        mobileDictMenuRef.current &&
-        !mobileDictMenuRef.current.contains(e.target as Node)
+        showMobileNavMenu &&
+        mobileNavMenuRef.current &&
+        !mobileNavMenuRef.current.contains(e.target as Node)
       ) {
-        setShowMobileDictionaryMenu(false);
+        setShowMobileNavMenu(false);
       }
     };
     document.addEventListener('pointerdown', handleClickOutside);
     return () => document.removeEventListener('pointerdown', handleClickOutside);
-  }, [showDictionaryMenu, showMobileDictionaryMenu]);
+  }, [showDictionaryMenu, showMobileNavMenu]);
 
   useEffect(() => {
     const handleOnline = () => setIsOnline(true);
@@ -754,12 +757,158 @@ export function App() {
                 } ${isOnline ? 'bg-emerald-500' : 'bg-amber-500'}`}
               />
             </button>
+
+            {/* Mobile Hamburger Menu (Top Right) */}
+            <div ref={mobileNavMenuRef} className="relative sm:hidden">
+              <button
+                type="button"
+                onClick={() => setShowMobileNavMenu((v) => !v)}
+                aria-label="Abrir menu"
+                className={`p-2 rounded-xl transition cursor-pointer ${
+                  showMobileNavMenu
+                    ? 'bg-purple-600 text-white'
+                    : isDark
+                    ? 'text-zinc-200 hover:bg-white/10'
+                    : 'text-slate-700 hover:bg-slate-100'
+                }`}
+              >
+                {showMobileNavMenu ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              </button>
+
+              {showMobileNavMenu && (
+                <div
+                  className={`absolute right-0 mt-2 w-72 max-h-[75vh] overflow-y-auto rounded-2xl border p-2 z-50 shadow-2xl space-y-1 ${
+                    isDark ? 'bg-zinc-950 border-purple-500/30' : 'bg-white border-zinc-200'
+                  }`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveSetlistId(null);
+                      setActiveView('library');
+                      setShowMobileNavMenu(false);
+                    }}
+                    className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer ${
+                      activeView === 'library'
+                        ? 'bg-gradient-to-r from-purple-600 to-violet-600 text-white'
+                        : isDark
+                        ? 'text-zinc-200 hover:bg-zinc-900'
+                        : 'text-zinc-800 hover:bg-purple-50'
+                    }`}
+                  >
+                    <Music2 className="w-4.5 h-4.5" />
+                    Cifras
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveSetlistId(null);
+                      setActiveView('setlists');
+                      setShowMobileNavMenu(false);
+                    }}
+                    className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer ${
+                      activeView === 'setlists'
+                        ? 'bg-gradient-to-r from-purple-600 to-violet-600 text-white'
+                        : isDark
+                        ? 'text-zinc-200 hover:bg-zinc-900'
+                        : 'text-zinc-800 hover:bg-purple-50'
+                    }`}
+                  >
+                    <ListMusic className="w-4.5 h-4.5" />
+                    Repertórios
+                  </button>
+
+                  <div>
+                    <button
+                      type="button"
+                      onClick={() => setShowMobileDictSubmenu((v) => !v)}
+                      className={`w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer ${
+                        activeView === 'dictionary' || showMobileDictSubmenu
+                          ? 'bg-gradient-to-r from-purple-600 to-violet-600 text-white'
+                          : isDark
+                          ? 'text-zinc-200 hover:bg-zinc-900'
+                          : 'text-zinc-800 hover:bg-purple-50'
+                      }`}
+                    >
+                      <span className="flex items-center gap-3">
+                        <BookOpen className="w-4.5 h-4.5" />
+                        Dicionário de Acordes
+                      </span>
+                      <ChevronDown
+                        className={`w-4 h-4 transition ${showMobileDictSubmenu ? 'rotate-180' : ''}`}
+                      />
+                    </button>
+
+                    {showMobileDictSubmenu && (
+                      <div
+                        className={`mt-1 ml-2 pl-2 border-l max-h-60 overflow-y-auto space-y-1 ${
+                          isDark ? 'border-purple-500/30' : 'border-purple-200'
+                        }`}
+                      >
+                        {CHORD_CATEGORIES.map((cat) => {
+                          const isSelected =
+                            activeView === 'dictionary' && dictionaryCategory === cat.id;
+                          return (
+                            <button
+                              key={cat.id}
+                              type="button"
+                              onClick={() => {
+                                setActiveSetlistId(null);
+                                setDictionaryCategory(cat.id);
+                                setActiveView('dictionary');
+                                setShowMobileNavMenu(false);
+                              }}
+                              className={`w-full text-left px-3 py-2 rounded-xl transition cursor-pointer ${
+                                isSelected
+                                  ? 'bg-purple-600 text-white'
+                                  : isDark
+                                  ? 'hover:bg-zinc-900 text-zinc-200'
+                                  : 'hover:bg-purple-50 text-zinc-800'
+                              }`}
+                            >
+                              <p className="text-xs font-bold">{cat.label}</p>
+                              <p
+                                className={`text-[11px] ${
+                                  isSelected ? 'text-purple-100' : 'text-zinc-400'
+                                }`}
+                              >
+                                {cat.description}
+                              </p>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveSetlistId(null);
+                      setActiveView('profile');
+                      setShowMobileNavMenu(false);
+                    }}
+                    className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer ${
+                      activeView === 'profile'
+                        ? 'bg-gradient-to-r from-purple-600 to-violet-600 text-white'
+                        : isDark
+                        ? 'text-zinc-200 hover:bg-zinc-900'
+                        : 'text-zinc-800 hover:bg-purple-50'
+                    }`}
+                  >
+                    <User className="w-4.5 h-4.5" />
+                    Perfil
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </header>
 
       {/* Main Content */}
-      <main className="max-w-5xl mx-auto px-4 py-6 pb-24 sm:pb-12">
+      <main className="max-w-5xl mx-auto px-4 py-6 pb-12">
         {activeView === 'library' && (
           <SongList
             songs={songs}
@@ -869,108 +1018,6 @@ export function App() {
           />
         )}
       </main>
-
-      {/* Mobile Bottom Navigation */}
-      {(activeView === 'library' ||
-        activeView === 'setlists' ||
-        activeView === 'dictionary' ||
-        activeView === 'profile') && (
-        <nav
-          style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 0.5rem)' }}
-          className={`no-print sm:hidden fixed bottom-0 inset-x-0 z-30 border-t backdrop-blur-xl flex items-center justify-around pt-2 ${
-            isDark
-              ? 'bg-slate-950/90 border-white/10'
-              : 'bg-white/90 border-slate-200'
-          }`}
-        >
-          <button
-            onClick={() => setActiveView('library')}
-            className={`flex flex-col items-center gap-0.5 px-3 py-1 text-xs font-semibold cursor-pointer ${
-              activeView === 'library' ? 'text-purple-400' : 'text-zinc-500'
-            }`}
-          >
-            <Music2 className="w-5 h-5" />
-            Cifras
-          </button>
-
-          <button
-            onClick={() => setActiveView('setlists')}
-            className={`flex flex-col items-center gap-0.5 px-3 py-1 text-xs font-semibold cursor-pointer ${
-              activeView === 'setlists' ? 'text-purple-400' : 'text-zinc-500'
-            }`}
-          >
-            <ListMusic className="w-5 h-5" />
-            Repertórios
-          </button>
-
-          <div ref={mobileDictMenuRef} className="relative">
-            <button
-              onClick={() => setShowMobileDictionaryMenu((v) => !v)}
-              className={`flex flex-col items-center gap-0.5 px-3 py-1 text-xs font-semibold cursor-pointer ${
-                activeView === 'dictionary' || showMobileDictionaryMenu
-                  ? 'text-purple-400'
-                  : 'text-zinc-500'
-              }`}
-            >
-              <BookOpen className="w-5 h-5" />
-              Dicionário
-            </button>
-
-            {showMobileDictionaryMenu && (
-              <div
-                className={`absolute bottom-full mb-3 left-1/2 -translate-x-1/2 w-64 max-h-[60vh] overflow-y-auto rounded-2xl border p-2 z-50 shadow-2xl space-y-1 ${
-                  isDark ? 'bg-zinc-950 border-purple-500/30' : 'bg-white border-zinc-200'
-                }`}
-              >
-                <p className="px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-purple-400">
-                  Dicionário de Acordes
-                </p>
-                {CHORD_CATEGORIES.map((cat) => {
-                  const isSelected = activeView === 'dictionary' && dictionaryCategory === cat.id;
-                  return (
-                    <button
-                      key={cat.id}
-                      type="button"
-                      onClick={() => {
-                        setActiveSetlistId(null);
-                        setDictionaryCategory(cat.id);
-                        setActiveView('dictionary');
-                        setShowMobileDictionaryMenu(false);
-                      }}
-                      className={`w-full text-left px-3 py-2 rounded-xl transition cursor-pointer ${
-                        isSelected
-                          ? 'bg-purple-600 text-white'
-                          : isDark
-                          ? 'hover:bg-zinc-900 text-zinc-200'
-                          : 'hover:bg-purple-50 text-zinc-800'
-                      }`}
-                    >
-                      <p className="text-xs font-bold">{cat.label}</p>
-                      <p
-                        className={`text-[11px] ${
-                          isSelected ? 'text-purple-100' : 'text-zinc-400'
-                        }`}
-                      >
-                        {cat.description}
-                      </p>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-
-          <button
-            onClick={() => setActiveView('profile')}
-            className={`relative flex flex-col items-center gap-0.5 px-3 py-1 text-xs font-semibold cursor-pointer ${
-              activeView === 'profile' ? 'text-purple-400' : 'text-zinc-500'
-            }`}
-          >
-            <User className="w-5 h-5" />
-            Perfil
-          </button>
-        </nav>
-      )}
 
       {/* Settings & Backup Modal */}
       {showSettingsModal && (
