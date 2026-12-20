@@ -6,7 +6,11 @@ import { playChordSound } from '../utils/chordAudio';
 import {
   type ChordCategoryId,
 } from '../utils/chordDiagrams';
-import { INSTRUMENT_OPTIONS } from '../utils/instrumentChords';
+import {
+  adaptCategoryTextForInstrument,
+  INSTRUMENT_OPTIONS,
+  isCategoryAvailableForInstrument,
+} from '../utils/instrumentChords';
 import { ChordDiagramSVG } from './ChordDiagramSVG';
 import { PianoChordSVG } from './PianoChordSVG';
 
@@ -55,11 +59,26 @@ export const ChordDictionaryView: React.FC<ChordDictionaryViewProps> = ({
     voicing?: ChordVoicing;
   } | null>(null);
 
-  const isScaleTable = selectedCategory === 'apostila-scales';
+  const effectiveCategory = isCategoryAvailableForInstrument(selectedCategory, instrumentMode)
+    ? selectedCategory
+    : 'apostila-1-1';
+
+  const isScaleTable = effectiveCategory === 'apostila-scales';
 
   const activeApostila = useMemo(
-    () => APOSTILA_SECTIONS.find((s) => s.id === selectedCategory) ?? APOSTILA_SECTIONS[0],
-    [selectedCategory]
+    () => APOSTILA_SECTIONS.find((s) => s.id === effectiveCategory) ?? APOSTILA_SECTIONS[0],
+    [effectiveCategory]
+  );
+
+  const adaptedHeader = useMemo(
+    () =>
+      adaptCategoryTextForInstrument(
+        effectiveCategory,
+        activeApostila.label,
+        activeApostila.description,
+        instrumentMode
+      ),
+    [effectiveCategory, activeApostila, instrumentMode]
   );
 
   const filteredScaleRows = useMemo(() => {
@@ -289,9 +308,9 @@ export const ChordDictionaryView: React.FC<ChordDictionaryViewProps> = ({
                 : 'bg-purple-50 border-purple-200 text-purple-900'
             }`}
           >
-            <p className="text-sm font-bold">{activeApostila.label}</p>
+            <p className="text-sm font-bold">{adaptedHeader.label}</p>
             <p className={`text-xs mt-0.5 ${isDark ? 'text-purple-300/80' : 'text-purple-700'}`}>
-              {activeApostila.description}
+              {adaptedHeader.description}
             </p>
           </div>
 

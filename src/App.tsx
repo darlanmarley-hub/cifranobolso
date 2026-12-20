@@ -35,8 +35,12 @@ import { OnlineSearchModal, type ImportedSongPayload } from './components/Online
 import { ProfileView } from './components/ProfileView';
 import { ChordDictionaryView } from './components/ChordDictionaryView';
 import { SyncPlayerView } from './components/SyncPlayerView';
-import { CHORD_CATEGORIES, type ChordCategoryId } from './utils/chordDiagrams';
-import { INSTRUMENT_OPTIONS } from './utils/instrumentChords';
+import { type ChordCategoryId } from './utils/chordDiagrams';
+import {
+  getDictionaryCategoriesForInstrument,
+  INSTRUMENT_OPTIONS,
+  isCategoryAvailableForInstrument,
+} from './utils/instrumentChords';
 
 const STORAGE_SONGS = 'cifra_no_bolso_songs_v1';
 const STORAGE_SETLISTS = 'cifra_no_bolso_setlists_v1';
@@ -643,7 +647,7 @@ export function App() {
                     isDark ? 'bg-zinc-950 border-purple-500/30' : 'bg-white border-zinc-200'
                   }`}
                 >
-                  {CHORD_CATEGORIES.map((cat) => {
+                  {getDictionaryCategoriesForInstrument(settings.instrumentMode ?? 'guitar').map((cat) => {
                     const isSelected = activeView === 'dictionary' && dictionaryCategory === cat.id;
                     return (
                       <button
@@ -751,6 +755,9 @@ export function App() {
                         type="button"
                         onClick={() => {
                           handleUpdateSettings({ instrumentMode: inst.id });
+                          if (!isCategoryAvailableForInstrument(dictionaryCategory, inst.id)) {
+                            setDictionaryCategory('apostila-1-1');
+                          }
                           setShowInstrumentMenu(false);
                         }}
                         className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-left transition cursor-pointer ${
@@ -961,7 +968,7 @@ export function App() {
                           isDark ? 'border-purple-500/30' : 'border-purple-200'
                         }`}
                       >
-                        {CHORD_CATEGORIES.map((cat) => {
+                        {getDictionaryCategoriesForInstrument(settings.instrumentMode ?? 'guitar').map((cat) => {
                           const isSelected =
                             activeView === 'dictionary' && dictionaryCategory === cat.id;
                           return (
@@ -1098,7 +1105,12 @@ export function App() {
           <ChordDictionaryView
             isDark={isDark}
             instrumentMode={settings.instrumentMode || 'guitar'}
-            onChangeInstrument={(mode) => handleUpdateSettings({ instrumentMode: mode })}
+            onChangeInstrument={(mode) => {
+              handleUpdateSettings({ instrumentMode: mode });
+              if (!isCategoryAvailableForInstrument(dictionaryCategory, mode)) {
+                setDictionaryCategory('apostila-1-1');
+              }
+            }}
             selectedCategory={dictionaryCategory}
           />
         )}

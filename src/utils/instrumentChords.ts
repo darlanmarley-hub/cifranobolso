@@ -1,5 +1,5 @@
 import type { ChordVoicing, InstrumentMode } from '../types/cifra';
-import { getChordVoicing } from './chordDiagrams';
+import { CHORD_CATEGORIES, getChordVoicing, type ChordCategoryId } from './chordDiagrams';
 import { getPianoChordKeys } from './pianoChords';
 
 export interface InstrumentOption {
@@ -346,4 +346,134 @@ export function getInstrumentChordVoicing(
   }
 
   return solveFourStringVoicing(chordName, OPEN_STRING_MIDI_BY_INSTRUMENT[instrument]);
+}
+
+const GUITAR_ONLY_CATEGORIES = new Set<ChordCategoryId>([
+  'apostila-pestana-e',
+  'apostila-pestana-em',
+  'apostila-pestana-asharp',
+  'apostila-pestana-asharpm',
+  'apostila-sustenidos-carreira-baixo',
+  'apostila-sustenidos-carreira-cima',
+]);
+
+const FRETTED_ONLY_CATEGORIES = new Set<ChordCategoryId>([
+  'apostila-moveis-c7',
+  'apostila-moveis-dim7',
+  'apostila-moveis-b9',
+  'apostila-moveis-fsharpdim7',
+  'apostila-moveis-b7m9',
+  'apostila-pestana-e',
+  'apostila-pestana-em',
+  'apostila-pestana-asharp',
+  'apostila-pestana-asharpm',
+  'apostila-sustenidos-carreira-baixo',
+  'apostila-sustenidos-carreira-cima',
+  'apostila-tres-primeiras-casas',
+]);
+
+function getInstrumentPrepName(instrument: InstrumentMode): string {
+  switch (instrument) {
+    case 'keyboard':
+      return 'no teclado';
+    case 'ukulele':
+      return 'no ukulele';
+    case 'cavaquinho':
+      return 'no cavaquinho';
+    case 'mandolin':
+      return 'no bandolim';
+    default:
+      return 'no violão';
+  }
+}
+
+function getInstrumentOfName(instrument: InstrumentMode): string {
+  switch (instrument) {
+    case 'keyboard':
+      return 'do teclado';
+    case 'ukulele':
+      return 'do ukulele';
+    case 'cavaquinho':
+      return 'do cavaquinho';
+    case 'mandolin':
+      return 'do bandolim';
+    default:
+      return 'do violão';
+  }
+}
+
+export function isCategoryAvailableForInstrument(
+  id: ChordCategoryId,
+  instrument: InstrumentMode
+): boolean {
+  if (instrument === 'guitar') return true;
+  if (instrument === 'keyboard') return !FRETTED_ONLY_CATEGORIES.has(id);
+  return !GUITAR_ONLY_CATEGORIES.has(id);
+}
+
+export function adaptCategoryTextForInstrument(
+  id: ChordCategoryId,
+  label: string,
+  description: string,
+  instrument: InstrumentMode
+): { label: string; description: string } {
+  if (instrument === 'guitar') {
+    return { label, description };
+  }
+
+  const inInst = getInstrumentPrepName(instrument);
+  const ofInst = getInstrumentOfName(instrument);
+
+  if (instrument === 'keyboard') {
+    const cleanLabel = label
+      .replace(/\s+sem pestana/gi, '')
+      .replace(/no braço do violão/gi, inInst)
+      .replace(/do violão/gi, ofInst);
+
+    let cleanDesc = description
+      .replace(/,\s*um com pestana/gi, '')
+      .replace(/,?\s*e?\s*sem pestana/gi, '')
+      .replace(/no braço do violão/gi, inInst)
+      .replace(/do violão/gi, ofInst)
+      .replace(/nas cordas mais grossas\s*/gi, '')
+      .replace(/no violão/gi, inInst);
+
+    if (id.startsWith('apostila-formatos-')) {
+      const chordMatch = label.match(/acorde\s+([^\s(]+)/i);
+      const chord = chordMatch ? chordMatch[1] : '';
+      cleanDesc = chord
+        ? `Posição das teclas para montar o acorde ${chord} no teclado`
+        : 'Posição das teclas para montar o acorde no teclado';
+    } else if (!cleanDesc.toLowerCase().includes('teclado')) {
+      cleanDesc = `${cleanDesc} no teclado`;
+    }
+
+    return { label: cleanLabel, description: cleanDesc };
+  }
+
+  // Ukulele, Cavaquinho, Bandolim (4-string fretted instruments)
+  const adaptedLabel = label
+    .replace(/\s+sem pestana/gi, '')
+    .replace(/do violão/gi, ofInst)
+    .replace(/no violão/gi, inInst);
+
+  const adaptedDesc = description
+    .replace(/,\s*um com pestana/gi, '')
+    .replace(/,?\s*e?\s*sem pestana/gi, '')
+    .replace(/no braço do violão/gi, `no braço ${ofInst}`)
+    .replace(/do violão/gi, ofInst)
+    .replace(/no violão/gi, inInst)
+    .replace(/nas cordas mais grossas/gi, `nas cordas ${ofInst}`)
+    .replace(/de 4 cordas/gi, `de 4 cordas ${ofInst}`);
+
+  return { label: adaptedLabel, description: adaptedDesc };
+}
+
+export function getDictionaryCategoriesForInstrument(instrument: InstrumentMode) {
+  return CHORD_CATEGORIES.filter((cat) => isCategoryAvailableForInstrument(cat.id, instrument)).map(
+    (cat) => ({
+      id: cat.id,
+      ...adaptCategoryTextForInstrument(cat.id, cat.label, cat.description, instrument),
+    })
+  );
 }
