@@ -117,6 +117,10 @@ const ENHARMONIC_ALIASES: Record<string, string> = {
   'A#m': 'Bbm',
 };
 
+export function getAllDictionaryChordNames(): string[] {
+  return Object.keys(CHORD_DICTIONARY);
+}
+
 export function getChordVoicing(chordName: string): ChordVoicing | null {
   if (CHORD_DICTIONARY[chordName]) {
     return CHORD_DICTIONARY[chordName];

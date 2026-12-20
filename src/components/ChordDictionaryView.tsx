@@ -1,0 +1,216 @@
+import React, { useMemo, useState } from 'react';
+import { BookOpen, Guitar, Piano, Search, X } from 'lucide-react';
+import { getAllDictionaryChordNames } from '../utils/chordDiagrams';
+import { ChordDiagramSVG } from './ChordDiagramSVG';
+import { PianoChordSVG } from './PianoChordSVG';
+
+interface ChordDictionaryViewProps {
+  isDark: boolean;
+  defaultKeyboard?: boolean;
+}
+
+const ROOT_FILTERS = [
+  { label: 'Todos', match: () => true },
+  { label: 'C', match: (c: string) => /^C(?![#b])/.test(c) },
+  { label: 'C# / Db', match: (c: string) => /^(C#|Db)/.test(c) },
+  { label: 'D', match: (c: string) => /^D(?![#b])/.test(c) },
+  { label: 'Eb / D#', match: (c: string) => /^(Eb|D#)/.test(c) },
+  { label: 'E', match: (c: string) => /^E(?![#b])/.test(c) },
+  { label: 'F', match: (c: string) => /^F(?![#b])/.test(c) },
+  { label: 'F# / Gb', match: (c: string) => /^(F#|Gb)/.test(c) },
+  { label: 'G', match: (c: string) => /^G(?![#b])/.test(c) },
+  { label: 'Ab / G#', match: (c: string) => /^(Ab|G#)/.test(c) },
+  { label: 'A', match: (c: string) => /^A(?![#b])/.test(c) },
+  { label: 'Bb / A#', match: (c: string) => /^(Bb|A#)/.test(c) },
+  { label: 'B', match: (c: string) => /^B(?![#b])/.test(c) },
+];
+
+export const ChordDictionaryView: React.FC<ChordDictionaryViewProps> = ({
+  isDark,
+  defaultKeyboard = false,
+}) => {
+  const [query, setQuery] = useState('');
+  const [selectedRoot, setSelectedRoot] = useState('Todos');
+  const [isKeyboard, setIsKeyboard] = useState(defaultKeyboard);
+  const [selectedChord, setSelectedChord] = useState<string | null>(null);
+
+  const allChords = useMemo(() => getAllDictionaryChordNames(), []);
+
+  const filteredChords = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const rootRule = ROOT_FILTERS.find((r) => r.label === selectedRoot);
+    const list = allChords.filter((chord) => {
+      if (rootRule && !rootRule.match(chord)) return false;
+      if (q && !chord.toLowerCase().includes(q)) return false;
+      return true;
+    });
+
+    // If user typed a custom chord name (e.g. F#m7(11) or C/E) not in base list, still show it!
+    const exactMatch = allChords.some((c) => c.toLowerCase() === q);
+    if (q && !exactMatch && /^[a-g](#|b)?/i.test(query.trim())) {
+      const normalized = query.trim().charAt(0).toUpperCase() + query.trim().slice(1);
+      return [normalized, ...list];
+    }
+
+    return list;
+  }, [allChords, query, selectedRoot]);
+
+  return (
+    <div className="space-y-6 pb-20">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-purple-600 to-fuchsia-600 flex items-center justify-center text-white shadow-md shadow-purple-500/25 shrink-0">
+            <BookOpen className="w-5 h-5" />
+          </div>
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight">Dicionário de Acordes</h1>
+            <p className={`text-sm ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+              Consulte a armação dos acordes no violão ou no teclado
+            </p>
+          </div>
+        </div>
+
+        {/* Instrument Toggle */}
+        <div
+          className={`inline-flex items-center gap-1 p-1 rounded-2xl border self-start sm:self-auto ${
+            isDark ? 'bg-zinc-900 border-white/10' : 'bg-white border-zinc-200 shadow-xs'
+          }`}
+        >
+          <button
+            type="button"
+            onClick={() => setIsKeyboard(false)}
+            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
+              !isKeyboard
+                ? 'bg-gradient-to-r from-purple-600 to-violet-600 text-white shadow-xs'
+                : isDark
+                ? 'text-zinc-300 hover:bg-zinc-800'
+                : 'text-zinc-600 hover:bg-zinc-100'
+            }`}
+          >
+            <Guitar className="w-4 h-4" />
+            Violão
+          </button>
+          <button
+            type="button"
+            onClick={() => setIsKeyboard(true)}
+            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
+              isKeyboard
+                ? 'bg-gradient-to-r from-purple-600 to-violet-600 text-white shadow-xs'
+                : isDark
+                ? 'text-zinc-300 hover:bg-zinc-800'
+                : 'text-zinc-600 hover:bg-zinc-100'
+            }`}
+          >
+            <Piano className="w-4 h-4" />
+            Teclado
+          </button>
+        </div>
+      </div>
+
+      {/* Search + Root Filter Pills */}
+      <div className="space-y-3">
+        <div className="relative">
+          <Search className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Buscar acorde... Ex: C, Am7, F#m, G7, D/F#"
+            className={`w-full pl-11 pr-4 py-3 rounded-2xl border text-sm outline-none transition ${
+              isDark
+                ? 'bg-zinc-950/90 border-white/10 text-white placeholder:text-zinc-500 focus:border-purple-500'
+                : 'bg-white border-zinc-200 text-zinc-900 placeholder:text-zinc-400 focus:border-purple-500 shadow-xs'
+            }`}
+          />
+        </div>
+
+        <div className="flex flex-wrap items-center gap-1.5">
+          {ROOT_FILTERS.map((rf) => {
+            const active = selectedRoot === rf.label;
+            return (
+              <button
+                key={rf.label}
+                type="button"
+                onClick={() => setSelectedRoot(rf.label)}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
+                  active
+                    ? 'bg-gradient-to-r from-purple-600 to-violet-600 text-white shadow-xs'
+                    : isDark
+                    ? 'bg-zinc-900 border border-white/10 text-zinc-300 hover:bg-zinc-800'
+                    : 'bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-100 shadow-xs'
+                }`}
+              >
+                {rf.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Chords Grid */}
+      {filteredChords.length === 0 ? (
+        <div
+          className={`rounded-2xl border p-10 text-center ${
+            isDark ? 'bg-zinc-950/70 border-white/10' : 'bg-white border-zinc-200'
+          }`}
+        >
+          <p className="font-semibold text-base">Nenhum acorde encontrado</p>
+          <p className={`text-sm mt-1 ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>
+            Tente outro nome de acorde, como G, Am, C7M ou Dm7.
+          </p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
+          {filteredChords.map((chord) => (
+            <button
+              key={chord}
+              type="button"
+              onClick={() => setSelectedChord(chord)}
+              className={`rounded-2xl border p-3 flex flex-col items-center justify-center transition hover:-translate-y-0.5 cursor-pointer ${
+                isDark
+                  ? 'bg-zinc-950/80 border-white/10 hover:border-purple-500/60 hover:bg-zinc-900'
+                  : 'bg-white border-zinc-200 hover:border-purple-400 shadow-xs hover:shadow-md'
+              }`}
+            >
+              {isKeyboard ? (
+                <PianoChordSVG chordName={chord} isDark={isDark} size="md" />
+              ) : (
+                <ChordDiagramSVG chordName={chord} isDark={isDark} size="md" />
+              )}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {/* Enlarged Chord Modal */}
+      {selectedChord && (
+        <div
+          onClick={() => setSelectedChord(null)}
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className={`relative rounded-3xl border p-6 shadow-2xl flex flex-col items-center ${
+              isDark ? 'bg-slate-900 border-slate-700' : 'bg-white border-slate-200'
+            }`}
+          >
+            <button
+              type="button"
+              onClick={() => setSelectedChord(null)}
+              className="absolute top-3 right-3 p-1.5 rounded-full text-slate-400 hover:text-slate-600 cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+            {isKeyboard ? (
+              <PianoChordSVG chordName={selectedChord} isDark={isDark} size="lg" />
+            ) : (
+              <ChordDiagramSVG chordName={selectedChord} isDark={isDark} size="lg" />
+            )}
+            <p className="text-xs text-slate-400 mt-2">Toque fora para fechar</p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};

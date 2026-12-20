@@ -65,4 +65,4 @@ export interface UserProfile {
   instrument: string;
 }
 
-export type ActiveView = 'library' | 'setlists' | 'viewer' | 'editor' | 'profile';
+export type ActiveView = 'library' | 'setlists' | 'dictionary' | 'viewer' | 'editor' | 'profile';

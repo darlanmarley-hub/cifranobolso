@@ -9,6 +9,7 @@ import {
   WifiOff,
   User,
   CloudDownload,
+  BookOpen,
 } from 'lucide-react';
 import type { ActiveView, AppSettings, Folder, Setlist, Song, UserProfile } from './types/cifra';
 import { SAMPLE_SETLISTS, SAMPLE_SONGS } from './data/sampleSongs';
@@ -27,6 +28,7 @@ import { CifraEditor } from './components/CifraEditor';
 import { SettingsBackupModal } from './components/SettingsBackupModal';
 import { OnlineSearchModal, type ImportedSongPayload } from './components/OnlineSearchModal';
 import { ProfileView } from './components/ProfileView';
+import { ChordDictionaryView } from './components/ChordDictionaryView';
 
 const STORAGE_SONGS = 'cifra_no_bolso_songs_v1';
 const STORAGE_SETLISTS = 'cifra_no_bolso_setlists_v1';
@@ -558,6 +560,23 @@ export function App() {
             <button
               onClick={() => {
                 setActiveSetlistId(null);
+                setActiveView('dictionary');
+              }}
+              className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-xl text-sm font-semibold transition cursor-pointer ${
+                activeView === 'dictionary'
+                  ? 'bg-gradient-to-r from-purple-600 to-violet-600 text-white shadow-sm shadow-purple-500/30'
+                  : isDark
+                  ? 'text-zinc-300 hover:text-white'
+                  : 'text-zinc-600 hover:text-zinc-950'
+              }`}
+            >
+              <BookOpen className="w-4 h-4" />
+              Dicionário de Acordes
+            </button>
+
+            <button
+              onClick={() => {
+                setActiveSetlistId(null);
                 setActiveView('profile');
               }}
               className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-xl text-sm font-semibold transition cursor-pointer ${
@@ -759,6 +778,12 @@ export function App() {
             }}
           />
         )}
+        {activeView === 'dictionary' && (
+          <ChordDictionaryView
+            isDark={isDark}
+            defaultKeyboard={settings.instrumentMode === 'keyboard'}
+          />
+        )}
         {activeView === 'profile' && (
           <ProfileView
             profile={profile}
@@ -774,7 +799,10 @@ export function App() {
       </main>
 
       {/* Mobile Bottom Navigation */}
-      {(activeView === 'library' || activeView === 'setlists' || activeView === 'profile') && (
+      {(activeView === 'library' ||
+        activeView === 'setlists' ||
+        activeView === 'dictionary' ||
+        activeView === 'profile') && (
         <nav
           style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 0.5rem)' }}
           className={`no-print sm:hidden fixed bottom-0 inset-x-0 z-30 border-t backdrop-blur-xl flex items-center justify-around pt-2 ${
@@ -785,7 +813,7 @@ export function App() {
         >
           <button
             onClick={() => setActiveView('library')}
-            className={`flex flex-col items-center gap-0.5 px-4 py-1 text-xs font-semibold cursor-pointer ${
+            className={`flex flex-col items-center gap-0.5 px-3 py-1 text-xs font-semibold cursor-pointer ${
               activeView === 'library' ? 'text-purple-400' : 'text-zinc-500'
             }`}
           >
@@ -795,7 +823,7 @@ export function App() {
 
           <button
             onClick={() => setActiveView('setlists')}
-            className={`flex flex-col items-center gap-0.5 px-4 py-1 text-xs font-semibold cursor-pointer ${
+            className={`flex flex-col items-center gap-0.5 px-3 py-1 text-xs font-semibold cursor-pointer ${
               activeView === 'setlists' ? 'text-purple-400' : 'text-zinc-500'
             }`}
           >
@@ -804,8 +832,18 @@ export function App() {
           </button>
 
           <button
+            onClick={() => setActiveView('dictionary')}
+            className={`flex flex-col items-center gap-0.5 px-3 py-1 text-xs font-semibold cursor-pointer ${
+              activeView === 'dictionary' ? 'text-purple-400' : 'text-zinc-500'
+            }`}
+          >
+            <BookOpen className="w-5 h-5" />
+            Dicionário
+          </button>
+
+          <button
             onClick={() => setActiveView('profile')}
-            className={`relative flex flex-col items-center gap-0.5 px-4 py-1 text-xs font-semibold cursor-pointer ${
+            className={`relative flex flex-col items-center gap-0.5 px-3 py-1 text-xs font-semibold cursor-pointer ${
               activeView === 'profile' ? 'text-purple-400' : 'text-zinc-500'
             }`}
           >
