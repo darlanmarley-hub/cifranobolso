@@ -129,7 +129,8 @@ export type ChordCategoryId =
   | 'apostila-1-9'
   | 'apostila-scales'
   | 'apostila-2-1'
-  | 'apostila-2-2';
+  | 'apostila-2-2'
+  | 'apostila-2-3';
 
 export const CHORD_CATEGORIES: Array<{
   id: ChordCategoryId;
@@ -195,6 +196,11 @@ export const CHORD_CATEGORIES: Array<{
     id: 'apostila-2-2',
     label: 'Campo harmônico de D (ré maior)',
     description: 'Acordes do campo harmônico de D e progressões para treino',
+  },
+  {
+    id: 'apostila-2-3',
+    label: 'Campo harmônico de E (mi maior)',
+    description: 'Acordes do campo harmônico de E e progressões para treino',
   },
 ];
 
