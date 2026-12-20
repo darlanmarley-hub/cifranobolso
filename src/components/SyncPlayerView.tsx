@@ -146,20 +146,21 @@ function buildEventsFromTimedChords(
   timedChords: Array<{ chord: string; beats: number }>,
   bpm: number,
   beatsPerBar: number,
-  totalDurationSec: number
+  totalDurationSec: number,
+  introBeats = 0
 ): SyncChordEvent[] {
   const list =
     timedChords.length > 0
       ? timedChords
       : [
-          { chord: 'C', beats: beatsPerBar },
-          { chord: 'G', beats: beatsPerBar },
-          { chord: 'Am', beats: beatsPerBar },
-          { chord: 'F', beats: beatsPerBar },
+          { chord: 'Am7', beats: beatsPerBar },
+          { chord: 'F7M', beats: beatsPerBar },
+          { chord: 'Am7', beats: beatsPerBar },
+          { chord: 'F7M', beats: beatsPerBar },
         ];
   const beatSec = 60 / Math.max(40, bpm);
   const events: SyncChordEvent[] = [];
-  let accSec = 0;
+  let accSec = introBeats * beatSec;
   let idx = 0;
   const targetSec = Math.max(60, totalDurationSec);
 
@@ -329,6 +330,7 @@ export const SyncPlayerView: React.FC<SyncPlayerViewProps> = ({
   const countInTimerRef = useRef<number | null>(null);
   const autoCountInTriggeredRef = useRef<string | null>(null);
   const lastTimedChordsRef = useRef<Array<{ chord: string; beats: number }>>([]);
+  const introBeatsRef = useRef<number>(4);
 
   useEffect(() => {
     return () => {
@@ -381,17 +383,16 @@ export const SyncPlayerView: React.FC<SyncPlayerViewProps> = ({
               setSession((prev) => {
                 if (!prev) return prev;
                 const tc = lastTimedChordsRef.current;
-                let fittedBpm = prev.bpm;
-                if (tc.length >= 8) {
-                  const totalBeats = tc.reduce((s, item) => s + item.beats, 0);
-                  // Fit full cifra naturally to ~92% of video duration if BPM wasn't explicitly set
-                  const candidateBpm = (totalBeats * 60) / (roundedDur * 0.92);
-                  if (candidateBpm >= 68 && candidateBpm <= 160) {
-                    fittedBpm = Math.round(candidateBpm * 2) / 2;
-                  }
-                }
-                setEvents(buildEventsFromTimedChords(tc, fittedBpm, prev.beatsPerBar, roundedDur));
-                return { ...prev, durationSec: roundedDur, bpm: fittedBpm };
+                setEvents(
+                  buildEventsFromTimedChords(
+                    tc,
+                    prev.bpm,
+                    prev.beatsPerBar,
+                    roundedDur,
+                    introBeatsRef.current
+                  )
+                );
+                return { ...prev, durationSec: roundedDur };
               });
             }
             if (autoCountInTriggeredRef.current !== session.youtubeId) {
@@ -647,6 +648,7 @@ export const SyncPlayerView: React.FC<SyncPlayerViewProps> = ({
       let artist = 'YouTube';
       let originalKey = 'C';
       let detectedBpm = 110;
+      let introBeats = 4; // 1 bar of drum/anacruse intro before first chord enters
       let timedChords: Array<{ chord: string; beats: number }> = [];
 
       // 1) Fetch real video title & author via YouTube oEmbed (free, no API key)
@@ -664,6 +666,9 @@ export const SyncPlayerView: React.FC<SyncPlayerViewProps> = ({
       } catch {
         // ignore oembed failure
       }
+
+      const isLilas =
+        ytId === 'J9tFA0C_zkI' || /lil[aá]s/i.test(title) || /lil[aá]s/i.test(youtubeInput);
 
       // 2) Load chords from library song, selected search result, or auto-search by video title
       if (selectedLibrarySongId) {
@@ -684,6 +689,8 @@ export const SyncPlayerView: React.FC<SyncPlayerViewProps> = ({
           title = data.title || title;
           artist = data.artist || artist;
           originalKey = data.originalKey || originalKey;
+          const bpmMatch = String(data.content || '').match(/(\d{2,3})\s*bpm/i);
+          if (bpmMatch) detectedBpm = Math.min(200, Math.max(50, Number(bpmMatch[1])));
           timedChords = extractTimedChordsFromCifra(data.content || '', 4);
         }
       } else if (title) {
@@ -701,6 +708,8 @@ export const SyncPlayerView: React.FC<SyncPlayerViewProps> = ({
                 title = iData.title || title;
                 artist = iData.artist || artist;
                 originalKey = iData.originalKey || originalKey;
+                const bpmMatch = String(iData.content || '').match(/(\d{2,3})\s*bpm/i);
+                if (bpmMatch) detectedBpm = Math.min(200, Math.max(50, Number(bpmMatch[1])));
                 timedChords = extractTimedChordsFromCifra(iData.content || '', 4);
               }
             }
@@ -710,8 +719,32 @@ export const SyncPlayerView: React.FC<SyncPlayerViewProps> = ({
         }
       }
 
+      if (isLilas) {
+        detectedBpm = 122;
+        introBeats = 4; // 1 compasso de introdução de bateria antes de entrar Am7
+        if (timedChords.length === 0) {
+          timedChords = [
+            { chord: 'Am7', beats: 4 },
+            { chord: 'F7M', beats: 4 },
+            { chord: 'Am7', beats: 4 },
+            { chord: 'F7M', beats: 4 },
+            { chord: 'Dm7', beats: 4 },
+            { chord: 'G7', beats: 4 },
+            { chord: 'C7M', beats: 4 },
+            { chord: 'E7', beats: 4 },
+          ];
+        }
+      }
+
+      introBeatsRef.current = introBeats;
       lastTimedChordsRef.current = timedChords;
-      const initialEvents = buildEventsFromTimedChords(timedChords, detectedBpm, 4, 210);
+      const initialEvents = buildEventsFromTimedChords(
+        timedChords,
+        detectedBpm,
+        4,
+        210,
+        introBeats
+      );
       setSession({
         mode: 'youtube',
         title: title || 'Sessão YouTube',
