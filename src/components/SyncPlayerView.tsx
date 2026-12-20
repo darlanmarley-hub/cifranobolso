@@ -107,37 +107,73 @@ function formatTime(sec: number): string {
   return `${m}:${rem.toString().padStart(2, '0')}`;
 }
 
-function extractOrderedChords(content: string): string[] {
-  const ordered: string[] = [];
+function extractTimedChordsFromCifra(
+  content: string,
+  beatsPerBar: number
+): Array<{ chord: string; beats: number }> {
+  const result: Array<{ chord: string; beats: number }> = [];
   for (const line of content.split(/\r?\n/)) {
     if (!isChordLine(line)) continue;
-    const tokens = line.trim().split(/\s+/);
-    for (const t of tokens) {
-      if (isValidChord(t)) ordered.push(t);
+    const tokens = line
+      .trim()
+      .split(/\s+/)
+      .filter((t) => isValidChord(t));
+    if (tokens.length === 0) continue;
+
+    if (tokens.length === 1) {
+      result.push({ chord: tokens[0], beats: beatsPerBar });
+    } else if (tokens.length === 2) {
+      const half = beatsPerBar / 2;
+      result.push({ chord: tokens[0], beats: half }, { chord: tokens[1], beats: half });
+    } else if (tokens.length === 3 && beatsPerBar === 4) {
+      result.push(
+        { chord: tokens[0], beats: 2 },
+        { chord: tokens[1], beats: 1 },
+        { chord: tokens[2], beats: 1 }
+      );
+    } else {
+      const perChord = Math.max(1, beatsPerBar / tokens.length);
+      for (const ch of tokens) {
+        result.push({ chord: ch, beats: perChord });
+      }
     }
   }
-  return ordered;
+  return result;
 }
 
-function buildEventsFromChords(
-  chords: string[],
+function buildEventsFromTimedChords(
+  timedChords: Array<{ chord: string; beats: number }>,
   bpm: number,
   beatsPerBar: number,
   totalDurationSec: number
 ): SyncChordEvent[] {
-  const list = chords.length > 0 ? chords : ['C', 'G', 'Am', 'F'];
-  const barSec = (60 / Math.max(40, bpm)) * beatsPerBar;
-  const totalBars = Math.max(list.length, Math.ceil(Math.max(60, totalDurationSec) / barSec));
+  const list =
+    timedChords.length > 0
+      ? timedChords
+      : [
+          { chord: 'C', beats: beatsPerBar },
+          { chord: 'G', beats: beatsPerBar },
+          { chord: 'Am', beats: beatsPerBar },
+          { chord: 'F', beats: beatsPerBar },
+        ];
+  const beatSec = 60 / Math.max(40, bpm);
   const events: SyncChordEvent[] = [];
+  let accSec = 0;
+  let idx = 0;
+  const targetSec = Math.max(60, totalDurationSec);
 
-  for (let i = 0; i < totalBars; i++) {
-    const chord = list[i % list.length];
+  while (accSec < targetSec || idx < list.length) {
+    const item = list[idx % list.length];
+    const durSec = Number((item.beats * beatSec).toFixed(2));
     events.push({
-      id: `yt-ev-${i}-${Math.random().toString(36).slice(2, 6)}`,
-      timeSec: Number((i * barSec).toFixed(2)),
-      durationSec: Number(barSec.toFixed(2)),
-      chord,
+      id: `yt-ev-${idx}-${Math.random().toString(36).slice(2, 6)}`,
+      timeSec: Number(accSec.toFixed(2)),
+      durationSec: durSec,
+      chord: item.chord,
     });
+    accSec += durSec;
+    idx++;
+    if (idx > 400) break;
   }
   return events;
 }
@@ -189,6 +225,12 @@ export const SyncPlayerView: React.FC<SyncPlayerViewProps> = ({
   const ytPlayerRef = useRef<YTPlayer | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const trackContainerRef = useRef<HTMLDivElement | null>(null);
+  const syncClockRef = useRef({
+    baseVideoTime: 0,
+    basePerfMs: 0,
+    lastYtSample: -1,
+  });
+  const tapTimesRef = useRef<number[]>([]);
 
   const isKeyboard = instrumentMode === 'keyboard';
 
@@ -270,21 +312,42 @@ export const SyncPlayerView: React.FC<SyncPlayerViewProps> = ({
     };
   }, [session?.mode, session?.youtubeId]);
 
-  // Smooth 30fps time polling while playing (for both YouTube and Audio)
+  // High-precision hybrid clock (interpolates between YouTube's ~250ms updates)
   useEffect(() => {
     if (!session) return;
     let rafId = 0;
     let lastTick = 0;
 
     const tick = (now: number) => {
-      if (now - lastTick >= 33) {
+      if (now - lastTick >= 24) {
         lastTick = now;
         if (session.mode === 'youtube') {
           const player = ytPlayerRef.current;
           if (player && typeof player.getCurrentTime === 'function') {
-            const t = player.getCurrentTime();
-            if (typeof t === 'number' && !Number.isNaN(t)) {
-              setCurrentTime(t);
+            const ytTime = player.getCurrentTime();
+            if (typeof ytTime === 'number' && !Number.isNaN(ytTime)) {
+              const clock = syncClockRef.current;
+              if (!isPlaying) {
+                clock.baseVideoTime = ytTime;
+                clock.basePerfMs = now;
+                clock.lastYtSample = ytTime;
+                setCurrentTime(ytTime);
+              } else {
+                const predicted =
+                  clock.baseVideoTime + ((now - clock.basePerfMs) / 1000) * playbackRate;
+                // Re-anchor whenever YouTube updates and drifts >140ms (seek/buffer)
+                if (
+                  Math.abs(ytTime - clock.lastYtSample) > 0.01 &&
+                  Math.abs(ytTime - predicted) > 0.14
+                ) {
+                  clock.baseVideoTime = ytTime;
+                  clock.basePerfMs = now;
+                }
+                clock.lastYtSample = ytTime;
+                const smoothTime =
+                  clock.baseVideoTime + ((now - clock.basePerfMs) / 1000) * playbackRate;
+                setCurrentTime(smoothTime);
+              }
             }
           }
         } else if (audioRef.current) {
@@ -296,7 +359,7 @@ export const SyncPlayerView: React.FC<SyncPlayerViewProps> = ({
 
     rafId = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(rafId);
-  }, [session]);
+  }, [session, isPlaying, playbackRate]);
 
   const bpm = session?.bpm ?? 110;
   const beatsPerBar = session?.beatsPerBar ?? 4;
@@ -365,7 +428,7 @@ export const SyncPlayerView: React.FC<SyncPlayerViewProps> = ({
         audioUrl,
       });
       setEvents(result.events);
-      setSyncOffsetSec(0);
+      setSyncOffsetSec(result.firstBeatSec || 0);
       setTransposeSteps(0);
       setCurrentTime(0);
       setIsPlaying(false);
@@ -408,8 +471,8 @@ export const SyncPlayerView: React.FC<SyncPlayerViewProps> = ({
       let title = searchQuery.trim() || '';
       let artist = 'YouTube';
       let originalKey = 'C';
-      const detectedBpm = 110;
-      let chords: string[] = [];
+      let detectedBpm = 110;
+      let timedChords: Array<{ chord: string; beats: number }> = [];
 
       // 1) Fetch real video title & author via YouTube oEmbed (free, no API key)
       try {
@@ -435,7 +498,8 @@ export const SyncPlayerView: React.FC<SyncPlayerViewProps> = ({
           title = song.title;
           artist = song.artist;
           originalKey = song.originalKey;
-          chords = extractOrderedChords(song.content);
+          if (song.bpm) detectedBpm = song.bpm;
+          timedChords = extractTimedChordsFromCifra(song.content, 4);
         }
       } else if (selectedCifraUrl) {
         setAnalyzeStatus('Importando acordes da cifra selecionada...');
@@ -445,7 +509,7 @@ export const SyncPlayerView: React.FC<SyncPlayerViewProps> = ({
           title = data.title || title;
           artist = data.artist || artist;
           originalKey = data.originalKey || originalKey;
-          chords = extractOrderedChords(data.content || '');
+          timedChords = extractTimedChordsFromCifra(data.content || '', 4);
         }
       } else if (title) {
         setAnalyzeStatus(`Buscando acordes para "${title}"...`);
@@ -462,7 +526,7 @@ export const SyncPlayerView: React.FC<SyncPlayerViewProps> = ({
                 title = iData.title || title;
                 artist = iData.artist || artist;
                 originalKey = iData.originalKey || originalKey;
-                chords = extractOrderedChords(iData.content || '');
+                timedChords = extractTimedChordsFromCifra(iData.content || '', 4);
               }
             }
           }
@@ -471,12 +535,12 @@ export const SyncPlayerView: React.FC<SyncPlayerViewProps> = ({
         }
       }
 
-      const initialEvents = buildEventsFromChords(chords, detectedBpm, 4, 200);
+      const initialEvents = buildEventsFromTimedChords(timedChords, detectedBpm, 4, 210);
       setSession({
         mode: 'youtube',
         title: title || 'Sessão YouTube',
         artist,
-        originalKey: chords[0] || originalKey,
+        originalKey: timedChords[0]?.chord || originalKey,
         bpm: detectedBpm,
         beatsPerBar: 4,
         durationSec: 200,
@@ -514,11 +578,48 @@ export const SyncPlayerView: React.FC<SyncPlayerViewProps> = ({
 
   const seekTo = (sec: number) => {
     const clamped = Math.max(0, Math.min(session?.durationSec || 600, sec));
+    syncClockRef.current = {
+      baseVideoTime: clamped,
+      basePerfMs: performance.now(),
+      lastYtSample: clamped,
+    };
     setCurrentTime(clamped);
     if (session?.mode === 'audio' && audioRef.current) {
       audioRef.current.currentTime = clamped;
     } else if (session?.mode === 'youtube' && ytPlayerRef.current) {
       ytPlayerRef.current.seekTo(clamped, true);
+    }
+  };
+
+  const updateBpmAndRescale = (nextBpm: number) => {
+    const clampedBpm = Math.max(40, Math.min(220, Math.round(nextBpm * 2) / 2));
+    const oldBpm = session?.bpm || 110;
+    const ratio = oldBpm / clampedBpm;
+    setSession((prev) => (prev ? { ...prev, bpm: clampedBpm } : prev));
+    setEvents((prev) =>
+      prev.map((ev) => ({
+        ...ev,
+        timeSec: Number((ev.timeSec * ratio).toFixed(2)),
+        durationSec: Number((ev.durationSec * ratio).toFixed(2)),
+      }))
+    );
+  };
+
+  const handleTapTempo = () => {
+    const now = performance.now();
+    const recent = tapTimesRef.current.filter((t) => now - t < 2500);
+    recent.push(now);
+    tapTimesRef.current = recent.slice(-6);
+
+    if (recent.length >= 2) {
+      let sumDiff = 0;
+      for (let i = 1; i < recent.length; i++) {
+        sumDiff += recent[i] - recent[i - 1];
+      }
+      const avgMs = sumDiff / (recent.length - 1);
+      if (avgMs > 250 && avgMs < 1500) {
+        updateBpmAndRescale(60000 / avgMs);
+      }
     }
   };
 
@@ -1030,23 +1131,49 @@ export const SyncPlayerView: React.FC<SyncPlayerViewProps> = ({
             )}
           </div>
 
-          {/* Sync Offset + Tap Mark */}
+          {/* Sync Offset + Fine Nudge + Tap Tempo + Tap Mark */}
           <div
-            className={`pt-2.5 border-t flex flex-wrap items-center gap-2 ${
+            className={`pt-2.5 border-t flex flex-wrap items-center gap-1.5 ${
               isDark ? 'border-white/10' : 'border-zinc-100'
             }`}
           >
             <button
               type="button"
               onClick={() => setSyncOffsetSec(Number(currentTime.toFixed(2)))}
-              className={`px-3 py-1.5 rounded-xl text-[11px] font-bold border transition cursor-pointer ${
+              className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition cursor-pointer ${
                 isDark
                   ? 'border-purple-500/40 bg-purple-500/10 text-purple-300 hover:bg-purple-500/20'
                   : 'border-purple-300 bg-purple-50 text-purple-700 hover:bg-purple-100'
               }`}
               title="Alinhe o Compasso 1 Tempo 1 com o início real da música no vídeo"
             >
-              Marcar Tempo 1 aqui ({formatTime(currentTime)})
+              Tempo 1 ({formatTime(currentTime)})
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setSyncOffsetSec((s) => Number((s - 0.1).toFixed(2)))}
+              className="px-2 py-1.5 rounded-xl text-[11px] font-mono-cifra font-bold bg-zinc-800 text-zinc-200 hover:bg-zinc-700 cursor-pointer"
+              title="Adiantar acordes em 100ms"
+            >
+              -0.1s
+            </button>
+            <button
+              type="button"
+              onClick={() => setSyncOffsetSec((s) => Number((s + 0.1).toFixed(2)))}
+              className="px-2 py-1.5 rounded-xl text-[11px] font-mono-cifra font-bold bg-zinc-800 text-zinc-200 hover:bg-zinc-700 cursor-pointer"
+              title="Atrasar acordes em 100ms"
+            >
+              +0.1s
+            </button>
+
+            <button
+              type="button"
+              onClick={handleTapTempo}
+              className="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 hover:bg-amber-500/30 cursor-pointer"
+              title="Clique no ritmo da música para ajustar o BPM automaticamente"
+            >
+              Tap BPM
             </button>
 
             <div className="flex items-center gap-1.5 ml-auto">
@@ -1336,11 +1463,7 @@ export const SyncPlayerView: React.FC<SyncPlayerViewProps> = ({
               <div className="inline-flex items-center gap-1">
                 <button
                   type="button"
-                  onClick={() =>
-                    setSession((prev) =>
-                      prev ? { ...prev, bpm: Math.max(40, prev.bpm - 2) } : prev
-                    )
-                  }
+                  onClick={() => updateBpmAndRescale(bpm - 2)}
                   className="p-1 rounded-lg bg-zinc-800 text-zinc-200 hover:bg-zinc-700 cursor-pointer"
                 >
                   <Minus className="w-3 h-3" />
@@ -1348,11 +1471,7 @@ export const SyncPlayerView: React.FC<SyncPlayerViewProps> = ({
                 <span className="text-[11px] font-bold font-mono-cifra px-1">{bpm} BPM</span>
                 <button
                   type="button"
-                  onClick={() =>
-                    setSession((prev) =>
-                      prev ? { ...prev, bpm: Math.min(220, prev.bpm + 2) } : prev
-                    )
-                  }
+                  onClick={() => updateBpmAndRescale(bpm + 2)}
                   className="p-1 rounded-lg bg-zinc-800 text-zinc-200 hover:bg-zinc-700 cursor-pointer"
                 >
                   <Plus className="w-3 h-3" />

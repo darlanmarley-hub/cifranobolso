@@ -22,6 +22,7 @@ export interface AudioTimelineResult {
   artist: string;
   originalKey: string;
   bpm: number;
+  firstBeatSec: number;
   durationSec: number;
   events: SyncChordEvent[];
 }
@@ -243,6 +244,85 @@ export async function transcribeAudioToChords(file: File): Promise<AudioCifraRes
  * Analyzes an entire audio file (up to 8 minutes) and returns a timestamped
  * chord timeline suitable for the synchronized player.
  */
+function estimateBpmAndPhase(
+  mono: Float32Array,
+  sampleRate: number
+): { bpm: number; firstBeatSec: number } {
+  const hopSec = 0.02;
+  const hop = Math.max(1, Math.floor(sampleRate * hopSec));
+  const numFrames = Math.floor(mono.length / hop);
+  if (numFrames < 60) return { bpm: 100, firstBeatSec: 0 };
+
+  const env = new Float32Array(numFrames);
+  for (let f = 0; f < numFrames; f++) {
+    let sum = 0;
+    const start = f * hop;
+    for (let i = 0; i < hop; i++) {
+      const v = mono[start + i];
+      sum += v * v;
+    }
+    env[f] = Math.sqrt(sum / hop);
+  }
+
+  const flux = new Float32Array(numFrames);
+  for (let f = 1; f < numFrames; f++) {
+    flux[f] = Math.max(0, env[f] - env[f - 1]);
+  }
+
+  // Coarse search 65..165 BPM
+  let bestBpm = 100;
+  let bestCorr = -1;
+  for (let bpm = 65; bpm <= 165; bpm += 2) {
+    const lagFrames = Math.round((60 / bpm) / hopSec);
+    let corr = 0;
+    for (let i = 0; i < numFrames - lagFrames; i++) {
+      corr += flux[i] * flux[i + lagFrames];
+    }
+    if (corr > bestCorr) {
+      bestCorr = corr;
+      bestBpm = bpm;
+    }
+  }
+
+  // Fine search +-2.5 BPM at 0.5 BPM resolution
+  let fineBpm = bestBpm;
+  let fineCorr = -1;
+  for (let bpm = Math.max(60, bestBpm - 2.5); bpm <= bestBpm + 2.5; bpm += 0.5) {
+    const lagFrames = Math.round((60 / bpm) / hopSec);
+    let corr = 0;
+    for (let i = 0; i < numFrames - lagFrames; i++) {
+      corr += flux[i] * flux[i + lagFrames];
+    }
+    if (corr > fineCorr) {
+      fineCorr = corr;
+      fineBpm = bpm;
+    }
+  }
+
+  // Find best phase offset (firstBeatSec) within one beat period
+  const beatFrames = (60 / fineBpm) / hopSec;
+  const maxPhaseFrames = Math.max(1, Math.floor(beatFrames));
+  let bestPhaseFrame = 0;
+  let bestPhaseEnergy = -1;
+
+  for (let p = 0; p < maxPhaseFrames; p++) {
+    let energy = 0;
+    for (let k = 0; p + Math.round(k * beatFrames) < numFrames; k++) {
+      const idx = p + Math.round(k * beatFrames);
+      energy += flux[idx];
+    }
+    if (energy > bestPhaseEnergy) {
+      bestPhaseEnergy = energy;
+      bestPhaseFrame = p;
+    }
+  }
+
+  return {
+    bpm: Math.round(fineBpm * 2) / 2,
+    firstBeatSec: Number((bestPhaseFrame * hopSec).toFixed(2)),
+  };
+}
+
 export async function analyzeAudioTimeline(file: File): Promise<AudioTimelineResult> {
   await new Promise((resolve) => setTimeout(resolve, 20));
 
@@ -288,11 +368,15 @@ export async function analyzeAudioTimeline(file: File): Promise<AudioTimelineRes
     }
   }
 
-  const bpm = estimateBpm(mono.subarray(0, Math.min(dsLen, Math.floor(dsRate * 45))), dsRate);
-  // Step every 2 beats (half-measure in 4/4) for responsive chord changes
+  const { bpm, firstBeatSec } = estimateBpmAndPhase(
+    mono.subarray(0, Math.min(dsLen, Math.floor(dsRate * 50))),
+    dsRate
+  );
+  const startSample = Math.min(dsLen - 1, Math.floor(firstBeatSec * dsRate));
+  // Step every 2 beats (half-measure in 4/4) aligned to firstBeatSec
   const stepSec = (60 / bpm) * 2;
   const stepSamples = Math.max(1, Math.floor(stepSec * dsRate));
-  const totalSteps = Math.max(1, Math.floor(dsLen / stepSamples));
+  const totalSteps = Math.max(1, Math.floor((dsLen - startSample) / stepSamples));
 
   const rawEvents: SyncChordEvent[] = [];
   const chordFreq: Record<string, number> = {};
@@ -301,7 +385,7 @@ export async function analyzeAudioTimeline(file: File): Promise<AudioTimelineRes
     if (idx % 12 === 0) {
       await new Promise((resolve) => setTimeout(resolve, 0));
     }
-    const start = idx * stepSamples;
+    const start = startSample + idx * stepSamples;
     const end = Math.min(dsLen, start + stepSamples);
     const slice = mono.subarray(start, end);
 
@@ -356,6 +440,7 @@ export async function analyzeAudioTimeline(file: File): Promise<AudioTimelineRes
     artist,
     originalKey,
     bpm,
+    firstBeatSec,
     durationSec: Math.round(audioBuffer.duration),
     events: rawEvents,
   };
