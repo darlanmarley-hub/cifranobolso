@@ -1205,4 +1205,23 @@ export const APOSTILA_SECTIONS: ApostilaSection[] = [
       { name: 'C#m(Dbm)', frets: [9, 11, 11, 9, 9, 9], fingers: [1, 3, 4, 1, 1, 1], baseFret: 8, barres: [9] },
     ],
   },
+  {
+    id: 'apostila-tres-primeiras-casas',
+    label: 'Acordes nas três primeiras casas do violão',
+    description: 'Veja abaixo alguns acordes que você pode usar frequentemente, todos nas três primeiras casas do violão.',
+    chords: [
+      { name: 'C', frets: ['x', 3, 2, 0, 1, 0], fingers: [0, 3, 2, 0, 1, 0], baseFret: 1 },
+      { name: 'C7', frets: ['x', 3, 2, 3, 1, 0], fingers: [0, 3, 2, 4, 1, 0], baseFret: 1 },
+      { name: 'C7M', frets: ['x', 3, 2, 0, 0, 0], fingers: [0, 3, 2, 0, 0, 0], baseFret: 1 },
+      { name: 'C9', frets: ['x', 3, 2, 0, 3, 0], fingers: [0, 2, 1, 0, 4, 0], baseFret: 1 },
+      { name: 'C7(9)', frets: ['x', 3, 2, 3, 3, 0], fingers: [0, 2, 1, 3, 4, 0], baseFret: 1 },
+      { name: 'C7M9', frets: ['x', 3, 2, 4, 3, 0], fingers: [0, 2, 1, 4, 3, 0], baseFret: 1 },
+      { name: 'C6', frets: ['x', 3, 2, 2, 1, 0], fingers: [0, 4, 2, 3, 1, 0], baseFret: 1 },
+      { name: 'C11', frets: ['x', 3, 2, 0, 1, 1], fingers: [0, 4, 3, 0, 1, 2], baseFret: 1 },
+      { name: 'D', frets: ['x', 'x', 0, 2, 3, 2], fingers: [0, 0, 0, 1, 3, 2], baseFret: 1 },
+      { name: 'D7', frets: ['x', 'x', 0, 2, 1, 2], fingers: [0, 0, 0, 2, 1, 3], baseFret: 1 },
+      { name: 'DM7', frets: ['x', 'x', 0, 2, 2, 2], fingers: [0, 0, 0, 1, 2, 3], baseFret: 1 },
+      { name: 'D6', frets: ['x', 'x', 0, 2, 0, 2], fingers: [0, 0, 0, 2, 0, 3], baseFret: 1 },
+    ],
+  },
 ];

@@ -166,7 +166,8 @@ export type ChordCategoryId =
   | 'apostila-formatos-am'
   | 'apostila-formatos-bm'
   | 'apostila-sustenidos-carreira-baixo'
-  | 'apostila-sustenidos-carreira-cima';
+  | 'apostila-sustenidos-carreira-cima'
+  | 'apostila-tres-primeiras-casas';
 
 export const CHORD_CATEGORIES: Array<{
   id: ChordCategoryId;
@@ -417,6 +418,11 @@ export const CHORD_CATEGORIES: Array<{
     id: 'apostila-sustenidos-carreira-cima',
     label: 'Acordes sustenidos e bemóis na carreira de cima',
     description: 'Acordes sustenidos e bemóis com pestana e tônica na 6ª corda',
+  },
+  {
+    id: 'apostila-tres-primeiras-casas',
+    label: 'Acordes nas três primeiras casas do violão',
+    description: 'Acordes frequentes nas três primeiras casas do violão',
   },
 ];
 
