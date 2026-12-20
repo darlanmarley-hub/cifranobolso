@@ -1190,4 +1190,19 @@ export const APOSTILA_SECTIONS: ApostilaSection[] = [
       { name: 'F#m(Gbm)', frets: ['x', 9, 11, 11, 10, 'x'], fingers: [0, 1, 3, 4, 2, 0], baseFret: 9 },
     ],
   },
+  {
+    id: 'apostila-sustenidos-carreira-cima',
+    label: 'Acordes sustenidos e bemóis na carreira de cima',
+    description: 'Acordes sustenidos e bemóis com pestana e tônica na 6ª corda',
+    chords: [
+      { name: 'F#(Gb)', frets: [2, 4, 4, 3, 2, 2], fingers: [1, 3, 4, 2, 1, 1], baseFret: 1, barres: [2] },
+      { name: 'F#m(Gbm)', frets: [2, 4, 4, 2, 2, 2], fingers: [1, 3, 4, 1, 1, 1], baseFret: 1, barres: [2] },
+      { name: 'G#(Ab)', frets: [4, 6, 6, 5, 4, 4], fingers: [1, 3, 4, 2, 1, 1], baseFret: 3, barres: [4] },
+      { name: 'G#m(Abm)', frets: [4, 6, 6, 4, 4, 4], fingers: [1, 3, 4, 1, 1, 1], baseFret: 3, barres: [4] },
+      { name: 'A#(Bb)', frets: [6, 8, 8, 7, 6, 6], fingers: [1, 3, 4, 2, 1, 1], baseFret: 5, barres: [6] },
+      { name: 'A#m(Bbm)', frets: [6, 8, 8, 6, 6, 6], fingers: [1, 3, 4, 1, 1, 1], baseFret: 5, barres: [6] },
+      { name: 'C#(Db)', frets: [9, 11, 11, 10, 9, 9], fingers: [1, 3, 4, 2, 1, 1], baseFret: 8, barres: [9] },
+      { name: 'C#m(Dbm)', frets: [9, 11, 11, 9, 9, 9], fingers: [1, 3, 4, 1, 1, 1], baseFret: 8, barres: [9] },
+    ],
+  },
 ];

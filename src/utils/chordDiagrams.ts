@@ -165,7 +165,8 @@ export type ChordCategoryId =
   | 'apostila-formatos-gm'
   | 'apostila-formatos-am'
   | 'apostila-formatos-bm'
-  | 'apostila-sustenidos-carreira-baixo';
+  | 'apostila-sustenidos-carreira-baixo'
+  | 'apostila-sustenidos-carreira-cima';
 
 export const CHORD_CATEGORIES: Array<{
   id: ChordCategoryId;
@@ -411,6 +412,11 @@ export const CHORD_CATEGORIES: Array<{
     id: 'apostila-sustenidos-carreira-baixo',
     label: 'Acordes sustenidos e bemóis na carreira de baixo',
     description: 'Repare que o sinal # ou b vem logo após a letra do acorde e faz parte do nome. Alterações vêm depois.',
+  },
+  {
+    id: 'apostila-sustenidos-carreira-cima',
+    label: 'Acordes sustenidos e bemóis na carreira de cima',
+    description: 'Acordes sustenidos e bemóis com pestana e tônica na 6ª corda',
   },
 ];
 
