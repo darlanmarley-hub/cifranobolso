@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Check,
+  ChevronDown,
   Edit3,
   FileAudio,
   Loader2,
@@ -247,6 +248,7 @@ export const SyncPlayerView: React.FC<SyncPlayerViewProps> = ({
   const [editingEventId, setEditingEventId] = useState<string | null>(null);
   const [editingChordText, setEditingChordText] = useState('');
   const [savedNotice, setSavedNotice] = useState(false);
+  const [showMeasureGrid, setShowMeasureGrid] = useState(false);
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const ytContainerRef = useRef<HTMLDivElement | null>(null);
@@ -1364,22 +1366,44 @@ export const SyncPlayerView: React.FC<SyncPlayerViewProps> = ({
         </div>
       </div>
 
-      {/* Editable Grid of All Measures / Chords */}
-      <div
-        className={`rounded-3xl border p-4 space-y-3 ${
-          isDark ? 'bg-zinc-950/80 border-white/10' : 'bg-white border-zinc-200 shadow-xs'
-        }`}
-      >
-        <div className="flex items-center justify-between gap-2 flex-wrap">
-          <p className="text-xs font-bold uppercase tracking-wider text-purple-400">
-            Grade de Compassos ({events.length})
-          </p>
-          <span className="text-[11px] text-zinc-400">
-            Clique no lápis para corrigir qualquer acorde
-          </span>
-        </div>
+      {/* Toggleable Grid of All Measures / Chords */}
+      <div className="space-y-3">
+        <button
+          type="button"
+          onClick={() => setShowMeasureGrid((prev) => !prev)}
+          className={`w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl border text-xs font-bold transition cursor-pointer ${
+            showMeasureGrid
+              ? 'bg-purple-600 border-purple-500 text-white shadow-sm'
+              : isDark
+              ? 'bg-zinc-950 border-white/15 text-zinc-200 hover:border-purple-500/50'
+              : 'bg-white border-zinc-200 text-zinc-800 hover:border-purple-400 shadow-xs'
+          }`}
+        >
+          <Edit3 className="w-3.5 h-3.5" />
+          {showMeasureGrid
+            ? `Ocultar Grade de Compassos (${events.length})`
+            : `Abrir Grade de Compassos (${events.length})`}
+          <ChevronDown
+            className={`w-3.5 h-3.5 transition-transform ${showMeasureGrid ? 'rotate-180' : ''}`}
+          />
+        </button>
 
-        <div className="grid grid-cols-3 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10 gap-2">
+        {showMeasureGrid && (
+          <div
+            className={`rounded-3xl border p-4 space-y-3 ${
+              isDark ? 'bg-zinc-950/80 border-white/10' : 'bg-white border-zinc-200 shadow-xs'
+            }`}
+          >
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <p className="text-xs font-bold uppercase tracking-wider text-purple-400">
+                Grade de Compassos ({events.length})
+              </p>
+              <span className="text-[11px] text-zinc-400">
+                Clique no lápis para corrigir qualquer acorde
+              </span>
+            </div>
+
+            <div className="grid grid-cols-3 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10 gap-2">
           {events.map((ev, idx) => {
             const active = idx === activeIndex;
             const isEditing = editingEventId === ev.id;
@@ -1456,7 +1480,9 @@ export const SyncPlayerView: React.FC<SyncPlayerViewProps> = ({
               </div>
             );
           })}
-        </div>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* STICKY BOTTOM PLAYER BAR (Chorda-style Play Bar) */}
