@@ -1,5 +1,37 @@
 import type { ChordVoicing } from '../types/cifra';
 
+export interface ScaleTableRow {
+  tonal: string;
+  notes: [string, string, string, string, string, string, string, string];
+}
+
+export const SCALE_TABLE_ROWS: ScaleTableRow[] = [
+  { tonal: 'C', notes: ['C', 'D', 'E', 'F', 'G', 'A', 'B', 'C'] },
+  { tonal: 'Am', notes: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'A'] },
+  { tonal: 'C#', notes: ['C#', 'D#', 'F', 'F#', 'G#', 'A#', 'C', 'C#'] },
+  { tonal: 'A#m', notes: ['A#', 'C', 'C#', 'D#', 'F', 'F#', 'G#', 'A#'] },
+  { tonal: 'D', notes: ['D', 'E', 'F#', 'G', 'A', 'B', 'C#', 'D'] },
+  { tonal: 'Bm', notes: ['B', 'C#', 'D', 'E', 'F#', 'G', 'A', 'B'] },
+  { tonal: 'D#', notes: ['D#', 'F', 'G', 'G#', 'A#', 'C', 'D', 'D#'] },
+  { tonal: 'Cm', notes: ['C', 'D', 'D#', 'F', 'G', 'G#', 'A#', 'C'] },
+  { tonal: 'E', notes: ['E', 'F#', 'G#', 'A', 'B', 'C#', 'D#', 'E'] },
+  { tonal: 'C#m', notes: ['C#', 'D#', 'E', 'F#', 'G#', 'A', 'B', 'C#'] },
+  { tonal: 'F', notes: ['F', 'G', 'A', 'A#', 'C', 'D', 'E', 'F'] },
+  { tonal: 'Dm', notes: ['D', 'E', 'F', 'G', 'A', 'A#', 'C', 'D'] },
+  { tonal: 'F#', notes: ['F#', 'G#', 'A#', 'B', 'C#', 'D#', 'F', 'F#'] },
+  { tonal: 'D#m', notes: ['D#', 'F', 'F#', 'G#', 'A#', 'B', 'C#', 'D#'] },
+  { tonal: 'G', notes: ['G', 'A', 'B', 'C', 'D', 'E', 'F#', 'G'] },
+  { tonal: 'Em', notes: ['E', 'F#', 'G', 'A', 'B', 'C', 'D', 'E'] },
+  { tonal: 'G#', notes: ['G#', 'A#', 'C', 'C#', 'D#', 'F', 'G', 'G#'] },
+  { tonal: 'Fm', notes: ['F', 'G', 'G#', 'A#', 'C', 'C#', 'D#', 'F'] },
+  { tonal: 'A', notes: ['A', 'B', 'C#', 'D', 'E', 'F#', 'G#', 'A'] },
+  { tonal: 'F#m', notes: ['F#', 'G#', 'A', 'B', 'C#', 'D', 'E', 'F#'] },
+  { tonal: 'A#', notes: ['A#', 'C', 'D', 'D#', 'F', 'G', 'A', 'A#'] },
+  { tonal: 'Gm', notes: ['G', 'A', 'A#', 'C', 'D', 'D#', 'F', 'G'] },
+  { tonal: 'B', notes: ['B', 'C#', 'D#', 'E', 'F#', 'G#', 'A#', 'B'] },
+  { tonal: 'G#m', notes: ['G#', 'A#', 'B', 'C#', 'D#', 'E', 'F#', 'G#'] },
+];
+
 export interface ApostilaSection {
   id: string;
   label: string;

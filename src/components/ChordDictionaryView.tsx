@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { BookOpen, Guitar, Piano, Search, Volume2, X } from 'lucide-react';
-import { APOSTILA_SECTIONS } from '../data/apostilaChords';
+import { APOSTILA_SECTIONS, SCALE_TABLE_ROWS } from '../data/apostilaChords';
 import type { ChordVoicing } from '../types/cifra';
 import { playChordSound } from '../utils/chordAudio';
 import {
@@ -47,10 +47,28 @@ export const ChordDictionaryView: React.FC<ChordDictionaryViewProps> = ({
     voicing?: ChordVoicing;
   } | null>(null);
 
+  const isScaleTable = selectedCategory === 'apostila-scales';
+
   const activeApostila = useMemo(
     () => APOSTILA_SECTIONS.find((s) => s.id === selectedCategory) ?? APOSTILA_SECTIONS[0],
     [selectedCategory]
   );
+
+  const filteredScaleRows = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const rootRule = ROOT_FILTERS.find((r) => r.label === selectedRoot);
+    return SCALE_TABLE_ROWS.filter((row) => {
+      if (rootRule && !rootRule.match(row.tonal)) return false;
+      if (
+        q &&
+        !row.tonal.toLowerCase().includes(q) &&
+        !row.notes.some((n) => n.toLowerCase().includes(q))
+      ) {
+        return false;
+      }
+      return true;
+    });
+  }, [query, selectedRoot]);
 
   const filteredItems = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -182,62 +200,145 @@ export const ChordDictionaryView: React.FC<ChordDictionaryViewProps> = ({
       </div>
 
       {/* Active Apostila Subtitle */}
-      {activeApostila && (
-        <div
-          className={`rounded-2xl border px-4 py-3 ${
-            isDark
-              ? 'bg-purple-500/10 border-purple-500/25 text-purple-200'
-              : 'bg-purple-50 border-purple-200 text-purple-900'
-          }`}
-        >
-          <p className="text-sm font-bold">{activeApostila.label}</p>
-          <p className={`text-xs mt-0.5 ${isDark ? 'text-purple-300/80' : 'text-purple-700'}`}>
-            {activeApostila.description}
-          </p>
-        </div>
-      )}
+      {isScaleTable ? (
+        <div className="space-y-3">
+          <div
+            className={`rounded-2xl border px-4 py-3 ${
+              isDark
+                ? 'bg-purple-500/10 border-purple-500/25 text-purple-200'
+                : 'bg-purple-50 border-purple-200 text-purple-900'
+            }`}
+          >
+            <p className="text-sm font-bold">Tabela de tonalidades e escalas</p>
+            <p className={`text-xs mt-0.5 ${isDark ? 'text-purple-300/80' : 'text-purple-700'}`}>
+              Escalas maiores e relativas menores em todos os tons (graus 1 a 8)
+            </p>
+          </div>
 
-      {/* Chords Grid */}
-      {filteredItems.length === 0 ? (
-        <div
-          className={`rounded-2xl border p-10 text-center ${
-            isDark ? 'bg-zinc-950/70 border-white/10' : 'bg-white border-zinc-200'
-          }`}
-        >
-          <p className="font-semibold text-base">Nenhum acorde encontrado</p>
-          <p className={`text-sm mt-1 ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>
-            Tente outro nome de acorde, como G, Am, C7M ou Dm7.
-          </p>
+          <div
+            className={`rounded-2xl border overflow-x-auto ${
+              isDark ? 'bg-zinc-950/90 border-white/10' : 'bg-white border-zinc-200 shadow-xs'
+            }`}
+          >
+            <table className="w-full text-center border-collapse text-xs sm:text-sm font-mono-cifra">
+              <thead>
+                <tr
+                  className={`border-b ${
+                    isDark
+                      ? 'bg-purple-950/50 border-purple-500/30 text-purple-200'
+                      : 'bg-purple-50 border-purple-200 text-purple-900'
+                  }`}
+                >
+                  <th className="px-3 py-2.5 font-extrabold text-left sticky left-0 z-10 bg-inherit">
+                    Tonal
+                  </th>
+                  {[1, 2, 3, 4, 5, 6, 7, 8].map((deg) => (
+                    <th key={deg} className="px-2.5 py-2.5 font-bold min-w-[38px]">
+                      {deg}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {filteredScaleRows.map((row, rIdx) => {
+                  const isMinor = row.tonal.endsWith('m');
+                  return (
+                    <tr
+                      key={row.tonal}
+                      className={`border-b last:border-b-0 ${
+                        isDark
+                          ? `border-white/10 ${rIdx % 2 === 0 ? 'bg-zinc-950' : 'bg-zinc-900/50'}`
+                          : `border-zinc-200 ${rIdx % 2 === 0 ? 'bg-white' : 'bg-slate-50/70'}`
+                      }`}
+                    >
+                      <td
+                        className={`px-3 py-2 text-left font-extrabold sticky left-0 z-10 bg-inherit ${
+                          isMinor
+                            ? isDark
+                              ? 'text-fuchsia-300'
+                              : 'text-fuchsia-700'
+                            : isDark
+                            ? 'text-purple-300'
+                            : 'text-purple-700'
+                        }`}
+                      >
+                        {row.tonal}
+                      </td>
+                      {row.notes.map((note, nIdx) => (
+                        <td
+                          key={nIdx}
+                          className={`px-2.5 py-2 font-semibold ${
+                            isDark ? 'text-zinc-200' : 'text-zinc-800'
+                          }`}
+                        >
+                          {note}
+                        </td>
+                      ))}
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         </div>
       ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
-          {filteredItems.map((item) => (
-            <button
-              key={item.name}
-              type="button"
-              onClick={() => {
-                setSelectedChord(item);
-                playChordSound(item.name, isKeyboard ? 'keyboard' : 'guitar', item.voicing);
-              }}
-              className={`rounded-2xl border p-3 flex flex-col items-center justify-center transition hover:-translate-y-0.5 cursor-pointer ${
-                isDark
-                  ? 'bg-zinc-950/80 border-white/10 hover:border-purple-500/60 hover:bg-zinc-900'
-                  : 'bg-white border-zinc-200 hover:border-purple-400 shadow-xs hover:shadow-md'
+        <>
+          <div
+            className={`rounded-2xl border px-4 py-3 ${
+              isDark
+                ? 'bg-purple-500/10 border-purple-500/25 text-purple-200'
+                : 'bg-purple-50 border-purple-200 text-purple-900'
+            }`}
+          >
+            <p className="text-sm font-bold">{activeApostila.label}</p>
+            <p className={`text-xs mt-0.5 ${isDark ? 'text-purple-300/80' : 'text-purple-700'}`}>
+              {activeApostila.description}
+            </p>
+          </div>
+
+          {/* Chords Grid */}
+          {filteredItems.length === 0 ? (
+            <div
+              className={`rounded-2xl border p-10 text-center ${
+                isDark ? 'bg-zinc-950/70 border-white/10' : 'bg-white border-zinc-200'
               }`}
             >
-              {isKeyboard ? (
-                <PianoChordSVG chordName={item.name} isDark={isDark} size="md" />
-              ) : (
-                <ChordDiagramSVG
-                  chordName={item.name}
-                  isDark={isDark}
-                  size="md"
-                  voicingOverride={item.voicing}
-                />
-              )}
-            </button>
-          ))}
-        </div>
+              <p className="font-semibold text-base">Nenhum acorde encontrado</p>
+              <p className={`text-sm mt-1 ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>
+                Tente outro nome de acorde, como G, Am, C7M ou Dm7.
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
+              {filteredItems.map((item) => (
+                <button
+                  key={item.name}
+                  type="button"
+                  onClick={() => {
+                    setSelectedChord(item);
+                    playChordSound(item.name, isKeyboard ? 'keyboard' : 'guitar', item.voicing);
+                  }}
+                  className={`rounded-2xl border p-3 flex flex-col items-center justify-center transition hover:-translate-y-0.5 cursor-pointer ${
+                    isDark
+                      ? 'bg-zinc-950/80 border-white/10 hover:border-purple-500/60 hover:bg-zinc-900'
+                      : 'bg-white border-zinc-200 hover:border-purple-400 shadow-xs hover:shadow-md'
+                  }`}
+                >
+                  {isKeyboard ? (
+                    <PianoChordSVG chordName={item.name} isDark={isDark} size="md" />
+                  ) : (
+                    <ChordDiagramSVG
+                      chordName={item.name}
+                      isDark={isDark}
+                      size="md"
+                      voicingOverride={item.voicing}
+                    />
+                  )}
+                </button>
+              ))}
+            </div>
+          )}
+        </>
       )}
 
       {/* Enlarged Chord Modal */}

@@ -126,7 +126,8 @@ export type ChordCategoryId =
   | 'apostila-1-6'
   | 'apostila-1-7'
   | 'apostila-1-8'
-  | 'apostila-1-9';
+  | 'apostila-1-9'
+  | 'apostila-scales';
 
 export const CHORD_CATEGORIES: Array<{
   id: ChordCategoryId;
@@ -177,6 +178,11 @@ export const CHORD_CATEGORIES: Array<{
     id: 'apostila-1-9',
     label: 'Power chords (fundamental e quinta)',
     description: 'Acordes executados nas cordas mais grossas com fundamental e quinta',
+  },
+  {
+    id: 'apostila-scales',
+    label: 'Tabela de tonalidades e escalas',
+    description: 'Escalas maiores e relativas menores em todos os 12 tons',
   },
 ];
 
