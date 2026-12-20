@@ -662,23 +662,6 @@ export function App() {
                 </div>
               )}
             </div>
-
-            <button
-              onClick={() => {
-                setActiveSetlistId(null);
-                setActiveView('profile');
-              }}
-              className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-xl text-sm font-semibold transition cursor-pointer ${
-                activeView === 'profile'
-                  ? 'bg-gradient-to-r from-purple-600 to-violet-600 text-white shadow-sm shadow-purple-500/30'
-                  : isDark
-                  ? 'text-zinc-300 hover:text-white'
-                  : 'text-zinc-600 hover:text-zinc-950'
-              }`}
-            >
-              <User className="w-4 h-4" />
-              Perfil
-            </button>
           </nav>
 
           {/* Right Utilities */}
