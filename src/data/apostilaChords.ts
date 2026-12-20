@@ -1143,6 +1143,12 @@ export const APOSTILA_SECTIONS: ApostilaSection[] = [
       { name: 'Am', frets: ['x', 0, 7, 5, 5, 'x'], fingers: [0, 0, 4, 1, 2, 0], baseFret: 4 },
       { name: 'Am', frets: ['x', 0, 7, 5, 5, 5], fingers: [0, 0, 3, 1, 1, 1], baseFret: 5, barres: [5] },
       { name: 'Am', frets: ['x', 'x', 7, 9, 10, 8], fingers: [0, 0, 1, 3, 4, 2], baseFret: 7 },
+      { name: 'Am', frets: ['x', 0, 7, 9, 10, 8], fingers: [0, 0, 1, 3, 4, 2], baseFret: 7 },
+      { name: 'Am', frets: ['x', 0, 'x', 9, 10, 8], fingers: [0, 0, 0, 2, 3, 1], baseFret: 7 },
+      { name: 'Am', frets: ['x', 0, 10, 9, 10, 8], fingers: [0, 0, 3, 2, 4, 1], baseFret: 7 },
+      { name: 'Am', frets: ['x', 0, 10, 9, 10, 'x'], fingers: [0, 0, 2, 1, 3, 0], baseFret: 7 },
+      { name: 'Am', frets: ['x', 0, 10, 9, 10, 12], fingers: [0, 0, 2, 1, 3, 4], baseFret: 9, barres: [9] },
+      { name: 'Am', frets: ['x', 12, 10, 9, 10, 'x'], fingers: [0, 4, 2, 1, 3, 0], baseFret: 9, barres: [9] },
     ],
   },
 ];
