@@ -526,16 +526,6 @@ export const SyncPlayerView: React.FC<SyncPlayerViewProps> = ({
   const nextEvent =
     activeIndex >= 0 && activeIndex + 1 < events.length ? events[activeIndex + 1] : null;
 
-  // Time / beats until next chord enters
-  const nextChordCountdown = useMemo(() => {
-    if (!nextEvent) return null;
-    const deltaSec = Math.max(0, nextEvent.timeSec + syncOffsetSec - currentTime);
-    const beatsLeft = Math.max(1, Math.ceil(deltaSec / beatSec));
-    const totalSegSec = Math.max(0.2, nextEvent.timeSec - (currentEvent?.timeSec ?? 0));
-    const pct = Math.min(100, Math.max(0, ((totalSegSec - deltaSec) / totalSegSec) * 100));
-    return { deltaSec, beatsLeft, pct };
-  }, [nextEvent, currentEvent, currentTime, syncOffsetSec, beatSec]);
-
   const displayChord = (raw: string) =>
     transposeSteps === 0 ? raw : transposeChord(raw, transposeSteps, false);
 
@@ -1227,81 +1217,25 @@ export const SyncPlayerView: React.FC<SyncPlayerViewProps> = ({
           )}
         </div>
 
-        {/* Live Beat Counter + Current & Next Chord Card */}
+        {/* Current & Next Chord Card */}
         <div
-          className={`lg:col-span-6 rounded-3xl border p-4 sm:p-5 flex flex-col justify-between gap-4 ${
+          className={`lg:col-span-6 rounded-3xl border p-4 sm:p-5 flex flex-col justify-center gap-4 ${
             isDark ? 'bg-zinc-950 border-white/10' : 'bg-white border-zinc-200 shadow-xs'
           }`}
         >
-          {/* Beat & Measure Strip (1 2 3 4) + Count-In / Anacruse Banner */}
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
+          {countInState && (
+            <div className="text-center">
               <span
-                className={`text-[11px] font-bold uppercase tracking-wider ${
-                  countInState?.isAnacrusis
-                    ? 'text-amber-400'
-                    : countInState
-                    ? 'text-fuchsia-400'
-                    : 'text-purple-400'
+                className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider ${
+                  countInState.isAnacrusis
+                    ? 'bg-amber-500/20 text-amber-400'
+                    : 'bg-purple-500/20 text-purple-400'
                 }`}
               >
-                {countInState
-                  ? countInState.isAnacrusis
-                    ? `Anacruse de Bateria • Tempo ${countInState.beat}/${countInState.total}`
-                    : `Introdução de Bateria (Anacruse) • Tempo ${countInState.beat}/${countInState.total}`
-                  : `Compasso ${currentBar} • Tempo ${currentBeatInBar}/${beatsPerBar}`}
+                {countInState.isAnacrusis
+                  ? `Anacruse de Bateria • Tempo ${countInState.beat}/${countInState.total}`
+                  : `Introdução de Bateria • Tempo ${countInState.beat}/${countInState.total}`}
               </span>
-              <div className="flex items-center gap-2 mt-1.5">
-                {Array.from({ length: beatsPerBar }).map((_, bIdx) => {
-                  const beatNum = bIdx + 1;
-                  const activeBeat = countInState
-                    ? beatNum === countInState.beat
-                    : beatNum === currentBeatInBar;
-                  return (
-                    <div
-                      key={beatNum}
-                      className={`w-9 h-9 rounded-xl flex items-center justify-center font-mono-cifra text-sm font-extrabold transition-all ${
-                        activeBeat
-                          ? countInState?.isAnacrusis
-                            ? 'bg-gradient-to-br from-amber-400 to-orange-500 text-zinc-950 scale-110 shadow-lg shadow-amber-500/40'
-                            : beatNum === 1
-                            ? 'bg-gradient-to-br from-fuchsia-500 to-purple-600 text-white scale-110 shadow-lg shadow-purple-500/40'
-                            : 'bg-purple-600 text-white scale-105 shadow-md shadow-purple-500/30'
-                          : isDark
-                          ? 'bg-zinc-900 text-zinc-500 border border-white/10'
-                          : 'bg-zinc-100 text-zinc-400 border border-zinc-200'
-                      }`}
-                    >
-                      {beatNum}
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-
-            {nextChordCountdown && nextEvent && (
-              <div className="text-right">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-zinc-400">
-                  Próximo acorde em
-                </p>
-                <p className="text-lg font-extrabold font-mono-cifra text-purple-400">
-                  {nextChordCountdown.beatsLeft}{' '}
-                  {nextChordCountdown.beatsLeft === 1 ? 'tempo' : 'tempos'} →{' '}
-                  <span className={isDark ? 'text-white' : 'text-zinc-900'}>
-                    {displayChord(nextEvent.chord)}
-                  </span>
-                </p>
-              </div>
-            )}
-          </div>
-
-          {/* Progress Bar inside Current Chord */}
-          {nextChordCountdown && (
-            <div className="w-full h-2 rounded-full bg-zinc-800/70 overflow-hidden">
-              <div
-                className="h-full bg-gradient-to-r from-purple-500 to-fuchsia-500 transition-[width] duration-75"
-                style={{ width: `${nextChordCountdown.pct}%` }}
-              />
             </div>
           )}
 
